@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { TableColumn } from '@nuxt/ui'
 import type { Paginated } from '@shadestack/plugin-sdk/shared'
 import { formatMoney } from '@shadestack/plugin-sdk/shared'
 // Its actions, for `useCan` (the ActionRegistry augmentation).
@@ -32,19 +31,21 @@ const statusColor = (value: Payment['status']) => value === 'paid' ? 'success' :
 
 const UBadge = resolveComponent('UBadge')
 const RelativeTime = resolveComponent('RelativeTime')
-const columns = computed<TableColumn<Payment>[]>(() => [
-  { accessorKey: 'createdAt', header: t('payments.list.when'), cell: ({ row }) => h(RelativeTime, { value: row.original.createdAt }) },
+/** A table cell's row, as the admin's table gives it. */
+type Cell = { row: { original: Payment } }
+const columns = computed(() => [
+  { accessorKey: 'createdAt', header: t('payments.list.when'), cell: ({ row }: Cell) => h(RelativeTime, { value: row.original.createdAt }) },
   { accessorKey: 'description', header: t('payments.list.description') },
   {
     accessorKey: 'amount',
     header: t('payments.list.amount'),
-    cell: ({ row }) => formatMoney(row.original.amount, locale.value) + (row.original.refunded.amount ? ` (${t('payments.list.refunded', { amount: formatMoney(row.original.refunded, locale.value) })})` : '')
+    cell: ({ row }: Cell) => formatMoney(row.original.amount, locale.value) + (row.original.refunded.amount ? ` (${t('payments.list.refunded', { amount: formatMoney(row.original.refunded, locale.value) })})` : '')
   },
   { accessorKey: 'source', header: t('payments.list.source') },
   {
     accessorKey: 'status',
     header: t('payments.list.status'),
-    cell: ({ row }) => h('span', { class: 'flex gap-1' }, [
+    cell: ({ row }: Cell) => h('span', { class: 'flex gap-1' }, [
       h(UBadge, { variant: 'subtle', color: statusColor(row.original.status) }, () => t(`payments.status.${row.original.status}`)),
       row.original.mode === 'test' ? h(UBadge, { variant: 'outline', color: 'warning' }, () => t('payments.test')) : null
     ])
