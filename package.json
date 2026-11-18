@@ -1,0 +1,53 @@
+{
+  "name": "@shadestack/plugin-payments",
+  "version": "0.1.0",
+  "versioning": "own",
+  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.shadehq.dev",
+  "bugs": {
+    "url": "https://github.com/shadehq-dev/shade-plugin-payments/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadehq-dev/shade-plugin-payments.git"
+  },
+  "description": "Payments: a SHADE plugin (hosted checkout through Mollie for the plugins that take money), with the contract of its calls for those plugins (`./shared`).",
+  "exports": {
+    ".": "./plugin.ts",
+    "./shared": "./shared/index.ts",
+    "./testing": "./testing/index.ts"
+  },
+  "files": [
+    "plugin.ts",
+    "admin/",
+    "server/",
+    "shared/",
+    "migrations/",
+    "testing/"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node node_modules/@shadestack/e2e/run.ts test --config e2e/playwright.config.ts",
+    "package": "shade-plugin build --out dist",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@shadestack/plugin-sdk": "workspace:^",
+    "drizzle-orm": "^0.45.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@shadestack/e2e": "workspace:*",
+    "@types/node": "^26.6.6",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

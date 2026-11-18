@@ -1,0 +1,75 @@
+{
+  "payments": {
+    "plugin": {
+      "title": "Payments",
+      "description": "Hosted checkout through Mollie for the plugins that take money: the shop, bookings, tickets."
+    },
+    "sidebar": {
+      "payments": "Payments"
+    },
+    "actions": {
+      "read": "Read the payments' numbers through the AI's tools",
+      "payments": {
+        "read": "View payments"
+      },
+      "cancel": "Payment cancelled",
+      "refund": "Payment refunded",
+      "webhook-refused": "Payment webhook refused"
+    },
+    "settings": {
+      "mollieApiKey": "Mollie API key",
+      "mollieApiKeyHelp": "Find it in the Mollie dashboard under Developers. A test key (test_…) takes no real money: use it to try everything out first. Starts with test_ or live_. Stored encrypted and never shown again. Payments that are still open or can be refunded only work with the key they were made with."
+    },
+    "retention": {
+      "paid": "Payments",
+      "paidHelp": "Paid payments are bookkeeping records: the law requires keeping them for seven years.",
+      "unpaid": "Payments never paid",
+      "unpaidHelp": "Failed, expired or cancelled before payment."
+    },
+    "title": "Payments",
+    "intro": "Plugins that charge money (the shop, bookings, tickets) take payments through Mollie. Visitors pay on Mollie's own checkout page; card details never reach this site.",
+    "settingsLink": "Mollie key",
+    "live": "Live: real payments",
+    "testMode": "Test mode",
+    "notSetUp": "Not set up",
+    "test": "Test",
+    "list": {
+      "title": "Payments",
+      "when": "When",
+      "description": "For",
+      "amount": "Amount",
+      "refunded": "{amount} refunded",
+      "source": "Plugin",
+      "status": "Status",
+      "empty": "No payments yet."
+    },
+    "status": {
+      "open": "Open",
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed",
+      "canceled": "Cancelled",
+      "expired": "Expired"
+    },
+    "needKey": {
+      "title": "Payments still need the stored key",
+      "description": "No payment still needs the stored key. | 1 payment is still open or can be refunded. Mollie only knows it under the key stored now: with another key (another account, or live instead of test), its updates and refunds stop working. | {count} payments are still open or can be refunded. Mollie only knows them under the key stored now: with another key (another account, or live instead of test), their updates and refunds stop working."
+    },
+    "filters": {
+      "allStatuses": "Every status",
+      "plugin": "Plugin name"
+    },
+    "errors": {
+      "refundAtMost": "At most {cents} cents can still be refunded",
+      "startFailed": "The payment could not be started: {reason}",
+      "keyOtherAmount": "This idempotency key was used for another amount: use a new key",
+      "keyFinished": "The payment of this idempotency key has finished: start a new one with a new key",
+      "invalidWebhook": "Invalid webhook",
+      "refundPaidOnly": "Only paid payments can be refunded",
+      "notFound": "Payment not found",
+      "notSetUp": "Payments are not set up",
+      "needsApiUrl": "Payments need this instance's public address. Ask whoever runs this instance to set it.",
+      "unavailable": "Payments are not available just now. Try again in a few minutes."
+    }
+  }
+}

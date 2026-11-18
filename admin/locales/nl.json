@@ -1,0 +1,75 @@
+{
+  "payments": {
+    "plugin": {
+      "title": "Betalingen",
+      "description": "Betalen via de betaalpagina van Mollie voor de plugins die geld vragen: de webwinkel, reserveringen, tickets."
+    },
+    "sidebar": {
+      "payments": "Betalingen"
+    },
+    "actions": {
+      "read": "De cijfers van betalingen lezen via de tools van de AI",
+      "payments": {
+        "read": "Betalingen bekijken"
+      },
+      "cancel": "Betaling geannuleerd",
+      "refund": "Betaling terugbetaald",
+      "webhook-refused": "Betaalwebhook geweigerd"
+    },
+    "settings": {
+      "mollieApiKey": "Mollie API-sleutel",
+      "mollieApiKeyHelp": "Je vindt hem in het Mollie-dashboard onder Developers. Met een testsleutel (test_…) gaat er geen echt geld om: probeer daarmee eerst alles uit. Begint met test_ of live_. Versleuteld opgeslagen en nooit meer getoond. Betalingen die nog open staan of terugbetaald kunnen worden, werken alleen met de sleutel waarmee ze zijn gemaakt."
+    },
+    "retention": {
+      "paid": "Betalingen",
+      "paidHelp": "Betaalde betalingen zijn boekhoudgegevens: de wet vraagt ze zeven jaar te bewaren.",
+      "unpaid": "Nooit betaalde betalingen",
+      "unpaidHelp": "Mislukt, verlopen of geannuleerd voordat er betaald was."
+    },
+    "title": "Betalingen",
+    "intro": "Plugins die geld vragen (de webwinkel, reserveringen, tickets) ontvangen betalingen via Mollie. Bezoekers betalen op de betaalpagina van Mollie zelf; kaartgegevens komen nooit op deze site.",
+    "settingsLink": "Mollie-sleutel",
+    "live": "Live: echte betalingen",
+    "testMode": "Testmodus",
+    "notSetUp": "Niet ingesteld",
+    "test": "Test",
+    "list": {
+      "title": "Betalingen",
+      "when": "Wanneer",
+      "description": "Voor",
+      "amount": "Bedrag",
+      "refunded": "{amount} terugbetaald",
+      "source": "Plugin",
+      "status": "Status",
+      "empty": "Nog geen betalingen."
+    },
+    "status": {
+      "open": "Open",
+      "pending": "In behandeling",
+      "paid": "Betaald",
+      "failed": "Mislukt",
+      "canceled": "Geannuleerd",
+      "expired": "Verlopen"
+    },
+    "needKey": {
+      "title": "Betalingen hebben de opgeslagen sleutel nog nodig",
+      "description": "Geen betaling heeft de opgeslagen sleutel nog nodig. | 1 betaling staat nog open of kan nog worden terugbetaald. Mollie kent die alleen onder de sleutel die nu is opgeslagen: met een andere sleutel (een ander account, of live in plaats van test) werken de updates en terugbetalingen niet meer. | {count} betalingen staan nog open of kunnen nog worden terugbetaald. Mollie kent die alleen onder de sleutel die nu is opgeslagen: met een andere sleutel (een ander account, of live in plaats van test) werken de updates en terugbetalingen niet meer."
+    },
+    "filters": {
+      "allStatuses": "Elke status",
+      "plugin": "Naam van de plugin"
+    },
+    "errors": {
+      "refundAtMost": "Er kan nog hoogstens {cents} cent terugbetaald worden",
+      "startFailed": "De betaling kon niet starten: {reason}",
+      "keyOtherAmount": "Deze idempotency-sleutel is voor een ander bedrag gebruikt: gebruik een nieuwe sleutel",
+      "keyFinished": "De betaling van deze idempotency-sleutel is afgerond: begin een nieuwe met een nieuwe sleutel",
+      "invalidWebhook": "Ongeldige webhook",
+      "refundPaidOnly": "Alleen betaalde betalingen kunnen worden terugbetaald",
+      "notFound": "Betaling niet gevonden",
+      "notSetUp": "Betalingen zijn niet ingesteld",
+      "needsApiUrl": "Betalingen hebben het openbare adres van deze omgeving nodig. Vraag wie deze omgeving beheert het in te stellen.",
+      "unavailable": "Betalen is op dit moment niet mogelijk. Probeer het over een paar minuten opnieuw."
+    }
+  }
+}
