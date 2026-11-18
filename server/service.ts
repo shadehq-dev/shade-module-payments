@@ -11,6 +11,7 @@ import {
   pageOf,
   parseInput,
   pluginFetch,
+  providerUrl,
   recordAudit,
   recordPluginRefusal,
   ShadeError,
@@ -76,7 +77,7 @@ async function apiKeyOf(ctx: ServiceContext): Promise<string | null> {
 async function mollieFor(ctx: ServiceContext): Promise<MollieClient> {
   const apiKey = await apiKeyOf(ctx)
   if (!apiKey) throw conflict({ key: 'payments.errors.notSetUp' }, 'Payments are not set up')
-  return createMollieClient({ apiKey, fetch: (url, init) => pluginFetch(ctx, url, init), baseUrl: ctx.providerUrls?.mollie ?? MOLLIE_API })
+  return createMollieClient({ apiKey, fetch: (url, init) => pluginFetch(ctx, url, init), baseUrl: providerUrl(ctx, 'mollie') ?? MOLLIE_API })
 }
 
 /** Mollie's breaker is open (SHADE decision 0019 point 13.7): UNAVAILABLE, and the API answers 503 with Retry-After. */
