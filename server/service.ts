@@ -38,7 +38,7 @@ import { paymentsPayments } from './payments.sql.ts'
 
 type Row = typeof paymentsPayments.$inferSelect
 
-/** The webhook's path under the user API (`/api/v1/user/payments/webhook`): Mollie calls it. */
+/** The webhook's path under the account API (`/api/v1/account/payments/webhook`): Mollie calls it. */
 export const WEBHOOK_PATH = '/webhook'
 
 /** A payment refused at its webhook is audited once a minute: a burst of these is the alert rule `payments:webhook-refused`. */
@@ -102,7 +102,7 @@ function unavailableIn(error: unknown): ShadeError | null {
  *   reached Mollie, so the same key starts it once Mollie is back.
  * - The same `idempotencyKey` (per plugin) returns the payment already started instead of a second one while it can
  *   still be paid (open or pending); CONFLICT for a finished one, or for another amount under the same key.
- * - Mollie's webhook is `<apiUrl>/api/v1/user/payments/webhook`.
+ * - Mollie's webhook is `<apiUrl>/api/v1/account/payments/webhook`.
  */
 export async function startPayment(ctx: ServiceContext, source: string, input: StartPaymentInput): Promise<{ paymentId: string, checkoutUrl: string }> {
   const parsed = parseInput(StartPaymentInput, input)
@@ -137,7 +137,7 @@ export async function startPayment(ctx: ServiceContext, source: string, input: S
       amountCents: row.amountCents,
       description: row.description,
       redirectUrl: parsed.redirectUrl,
-      webhookUrl: `${ctx.apiUrl.replace(/\/+$/, '')}/api/v1/user/payments${WEBHOOK_PATH}`,
+      webhookUrl: `${ctx.apiUrl.replace(/\/+$/, '')}/api/v1/account/payments${WEBHOOK_PATH}`,
       ...(parsed.locale ? { locale: parsed.locale } : {}),
       idempotencyKey: `${source}:${parsed.idempotencyKey}`
     })

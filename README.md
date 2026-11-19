@@ -54,7 +54,7 @@ whatever order the events arrive in.
   failed.
 - `server/mollie.ts`: Mollie's API v2 over the plugin's `fetch` (`pluginFetch`: https to `api.mollie.com` only, SHADE's
   breaker per host, 10 seconds), no SDK; amounts converted with integer math.
-- The webhook is the public route `POST /webhook`, so Mollie calls `<SHADE_API_URL>/api/v1/user/payments/webhook`
+- The webhook is the public route `POST /webhook`, so Mollie calls `<SHADE_API_URL>/api/v1/account/payments/webhook`
   (300 a minute per IP). Its body only names a payment (`id=tr_…`): verified by fetching back (SHADE's
   `verifyByFetchingBack`, decision 0049 point 9.9), nothing else in the request is trusted. A body naming no Mollie
   payment is VALIDATION; one naming a payment this instance never started is answered OK. Both are refusals, audited

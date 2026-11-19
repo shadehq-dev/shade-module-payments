@@ -65,7 +65,7 @@ describe('payments', () => {
   it('starts a payment once per idempotency key, with the webhook address, for the plugin that calls', async () => {
     const first = await start()
     expect(first.checkoutUrl).toBe('https://mollie.test/checkout/tr_1aaaa')
-    expect(mollie.created[0]).toMatchObject({ amountCents: 2550, webhookUrl: 'https://admin.example.org/api/v1/user/payments/webhook', locale: 'nl_NL', idempotencyKey: 'shop:checkout-1' })
+    expect(mollie.created[0]).toMatchObject({ amountCents: 2550, webhookUrl: 'https://admin.example.org/api/v1/account/payments/webhook', locale: 'nl_NL', idempotencyKey: 'shop:checkout-1' })
     expect(await start()).toEqual(first)
     expect(mollie.created).toHaveLength(1)
 
