@@ -4,10 +4,8 @@
 
 Please report security vulnerabilities **privately**, never in a public issue, discussion or pull request.
 
-Email RG Digital at **security@rg-digital.dev**, in Dutch or English. This repository (`shadehq-dev/shade-plugin-payments`) is
-private; for SHADE itself, use GitHub's private vulnerability reporting on
-[`shadehq-dev/shade`](https://github.com/shadehq-dev/shade/security/advisories/new) once it is public, or the same
-address. A running SHADE instance names its own contact at `/.well-known/security.txt`.
+Email **security@shadehq.dev**, in Dutch or English. You can also use GitHub's private vulnerability reporting on
+[`shadehq-dev/shade`](https://github.com/shadehq-dev/shade/security/advisories/new) once the repositories are public. A running SHADE instance names its own contact at `/.well-known/security.txt`.
 
 Please include:
 - what is affected (the part, the route or screen, the version or commit);
