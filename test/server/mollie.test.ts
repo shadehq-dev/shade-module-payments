@@ -29,7 +29,7 @@ describe('Mollie', () => {
     const mollie = fakeMollie({ 'POST /payments': { status: 201, body: { id: 'tr_abc123', _links: { checkout: { href: 'https://www.mollie.com/checkout/abc' } } } } })
     const provider = createMollieClient({ apiKey: 'test_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', fetch: mollie.fetch })
     expect(provider.mode).toBe('test')
-    const created = await provider.createPayment({ paymentId: 'p1', amountCents: 2550, description: 'Bestelling 1001', redirectUrl: 'https://example.org/bedankt', webhookUrl: 'https://admin.example.org/api/v1/user/payments/webhook', locale: 'nl', idempotencyKey: 'shop:k1' })
+    const created = await provider.createPayment({ paymentId: 'p1', amountCents: 2550, description: 'Bestelling 1001', redirectUrl: 'https://example.org/bedankt', webhookUrl: 'https://admin.example.org/api/v1/account/payments/webhook', locale: 'nl', idempotencyKey: 'shop:k1' })
     expect(created).toEqual({ providerPaymentId: 'tr_abc123', checkoutUrl: 'https://www.mollie.com/checkout/abc' })
     expect(mollie.requests[0]).toMatchObject({
       headers: { 'authorization': 'Bearer test_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'idempotency-key': 'shop:k1' },

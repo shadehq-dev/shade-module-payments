@@ -3,7 +3,7 @@ import { Payment, PaymentListQuery, PaymentsOverview } from '../shared/payments.
 import { handleWebhook, listPayments, paymentsOverview, WEBHOOK_PATH } from './service.ts'
 
 /**
- * The plugin's routes. Mollie's webhook is a public route, so it is served at `/api/v1/user/payments/webhook`; the
+ * The plugin's routes. Mollie's webhook is a public route, so it is served at `/api/v1/account/payments/webhook`; the
  * Payments screen's are the team's, at `/api/plugins/payments/*`.
  */
 export const routes: PluginRoute[] = [
