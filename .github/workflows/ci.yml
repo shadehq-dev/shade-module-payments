@@ -1,0 +1,84 @@
+name: CI
+
+# Lint-level checks for The payments plugin, inside the SHADE workspace.
+# Pull requests and pushes to main run only lint, the typecheck and the unit tests; the browser tests run in full.yml
+# (weekly, by hand). `pnpm ci:check` in shade-workspace holds every workflow to the same rules. Off while the repository is
+# private.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '.github/ISSUE_TEMPLATE/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: Secrets in this repository's history
+    # Decision 0019: gitleaks over every commit of this repository (the image pinned by digest, as SHADE's
+    # scripts/security-scan.mjs pins it). The runner's own user, so git inside the container trusts the checkout.
+    if: ${{ !github.event.repository.private && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: gitleaks
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" -w /repo
+          zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git --redact --no-banner --exit-code 1 /repo
+
+  check:
+    name: Typecheck and test (the payments plugin, in the SHADE workspace)
+    if: ${{ !github.event.repository.private && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # This repository installs only inside the SHADE workspace (decision 0007). The workspace and its
+      # submodules are private: SHADE_WORKSPACE_TOKEN is a token that may read the shadehq-dev repositories.
+      - uses: actions/checkout@v7
+        with:
+          repository: shadehq-dev/shade-workspace
+          submodules: recursive
+          token: ${{ secrets.SHADE_WORKSPACE_TOKEN }}
+
+      - name: The payments plugin at the commit under test
+        working-directory: plugins/payments
+        run: |
+          git fetch --depth 1 origin ${{ github.sha }}
+          git checkout --quiet ${{ github.sha }}
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      # The workspace's lockfile locks every repository in it (their SHADE packages are `workspace:*` until they are
+      # published, decision 0020). Also runs `nuxt prepare` for the admin.
+      - run: pnpm install --frozen-lockfile
+
+      # Known vulnerabilities in the workspace's lockfile, which holds this repository's dependencies (decision 0019,
+      # point 4): a high or critical advisory fails unless the workspace's dependency-audit.json records why.
+      - run: pnpm security:audit
+
+      - run: pnpm --dir plugins/payments typecheck
+
+      - run: pnpm --dir plugins/payments test

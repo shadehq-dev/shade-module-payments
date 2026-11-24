@@ -1,0 +1,63 @@
+name: Full
+
+# The browser tests, weekly, by hand and before a release (a release workflow may call it; decision 0020). Never on a
+# pull request. Off while the repository is private.
+on:
+  schedule:
+    - cron: '31 3 * * 1'
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Browser tests (the payments plugin, in the SHADE workspace)
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # The tests start SHADE's test database themselves (docker compose, shade/scripts/test-database.mjs).
+    steps:
+      # This repository installs only inside the SHADE workspace (decision 0007). The workspace and its
+      # submodules are private: SHADE_WORKSPACE_TOKEN is a token that may read the shadehq-dev repositories.
+      - uses: actions/checkout@v7
+        with:
+          repository: shadehq-dev/shade-workspace
+          submodules: recursive
+          token: ${{ secrets.SHADE_WORKSPACE_TOKEN }}
+
+      - name: The payments plugin at the commit under test
+        working-directory: plugins/payments
+        run: |
+          git fetch --depth 1 origin ${{ github.sha }}
+          git checkout --quiet ${{ github.sha }}
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      # The workspace's lockfile locks every repository in it (their SHADE packages are `workspace:*` until they are
+      # published, decision 0020). Also runs `nuxt prepare` for the admin.
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm --dir shade build
+
+      - run: pnpm --filter @shadestack/e2e exec playwright install --with-deps chromium
+
+      - run: pnpm --dir plugins/payments test:e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            plugins/payments/e2e/test-results
+          retention-days: 7
