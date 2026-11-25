@@ -22,7 +22,7 @@
     },
     "retention": {
       "paid": "Payments",
-      "paidHelp": "Paid payments are bookkeeping records: the law requires keeping them for seven years.",
+      "paidHelp": "Paid payments are bookkeeping records. Dutch law asks to keep them for seven years, which is the default for Dutch setups.",
       "unpaid": "Payments never paid",
       "unpaidHelp": "Failed, expired or cancelled before payment."
     },

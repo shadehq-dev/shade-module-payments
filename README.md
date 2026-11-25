@@ -62,7 +62,7 @@ whatever order the events arrive in.
   security alert `payments:webhook-refused` (the manifest part `alerts`).
 - `server/payments.sql.ts`: the table `payments_payments` (`migrations/`). The key is the secret setting `mollieApiKey`,
   sealed by SHADE and never shown again; a `test_…` key takes no real money.
-- Retention: paid payments are kept seven years (Dutch bookkeeping law), payments never paid 90 days by default.
+- Retention: paid payments are kept seven years by default (Dutch bookkeeping law, the default for Dutch setups), payments never paid 90 days by default.
 - MCP tools (`server/mcp.ts`, read-only, `payments.read`, granted to the AI): `payments_by_status` and
   `payments_recent`, amounts and statuses, never a checkout address.
 - Admin: Payments (`/plugins/payments/list`, `payments.payments.read`, admins by default): the key's mode, the payments
@@ -80,4 +80,4 @@ whatever order the events arrive in.
   the test (`stubPluginNetwork`), `storeMollieKey` and `callMollieWebhook`. The shop's tests use it too.
 - `e2e/`: the Payments screen against SHADE's test instance (`pnpm test:e2e`).
 
-By design: only Mollie and only euros. Another provider is another implementation of `server/mollie.ts`'s client.
+Mollie first, and euros only for now. Another provider is another implementation of `server/mollie.ts`'s client.

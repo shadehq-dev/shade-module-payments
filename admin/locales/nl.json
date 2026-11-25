@@ -22,7 +22,7 @@
     },
     "retention": {
       "paid": "Betalingen",
-      "paidHelp": "Betaalde betalingen zijn boekhoudgegevens: de wet vraagt ze zeven jaar te bewaren.",
+      "paidHelp": "Betaalde betalingen zijn boekhoudgegevens. De Nederlandse wet vraagt ze zeven jaar te bewaren, en dat is de standaard voor Nederlandse omgevingen.",
       "unpaid": "Nooit betaalde betalingen",
       "unpaidHelp": "Mislukt, verlopen of geannuleerd voordat er betaald was."
     },
