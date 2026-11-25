@@ -80,4 +80,4 @@ whatever order the events arrive in.
   the test (`stubPluginNetwork`), `storeMollieKey` and `callMollieWebhook`. The shop's tests use it too.
 - `e2e/`: the Payments screen against SHADE's test instance (`pnpm test:e2e`).
 
-By design: only Mollie and only euros. Another provider is another implementation of `server/mollie.ts`'s client.
+Mollie first, and euros only for now. Another provider is another implementation of `server/mollie.ts`'s client.
