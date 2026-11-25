@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { callPlugin, OutboundFailure, type ServiceContext, type ShadePlugin } from '@shadestack/plugin-sdk/server'
-import { grantCapability, listAudit, tables, testInstance, type TestInstance } from '@shadestack/plugin-sdk/testing'
+import { callPlugin, OutboundFailure, type ShadePlugin } from '@shadestack/plugin-sdk/server'
+import { grantCapability, listAudit, tables, testInstance, type TestInstance, memoryCounters } from '@shadestack/plugin-sdk/testing'
 import payments from '../../plugin.ts'
 import { PAYMENTS_CALLS, type StartPaymentInput } from '../../shared/calls.ts'
 import { paymentsPayments } from '../../server/payments.sql.ts'
@@ -15,21 +15,6 @@ const pluginDirs = { payments: fileURLToPath(new URL('../..', import.meta.url)) 
 const shop: ShadePlugin = { name: 'shop', version: '1.0.0', description: 'Takes payments', requires: { payments: '^0.1.0' } }
 const rentals: ShadePlugin = { name: 'rentals', version: '1.0.0', description: 'Takes payments too', requires: { payments: '^0.1.0' } }
 const quiet: ShadePlugin = { name: 'quiet', version: '1.0.0', description: 'Takes none' }
-
-/** Counters in memory, for the refusals recorded once a minute. */
-function memoryCounters(): NonNullable<ServiceContext['counters']> {
-  const counts = new Map<string, number>()
-  return {
-    hit: async (key, window) => {
-      const count = (counts.get(key) ?? 0) + 1
-      counts.set(key, count)
-      return { count, allowed: count <= window.limit, resetAt: Date.now() + window.windowMs }
-    },
-    peek: async key => counts.get(key) ?? 0,
-    reset: async key => void counts.delete(key),
-    keys: async prefix => [...counts.keys()].filter(key => key.startsWith(prefix))
-  }
-}
 
 describe('payments', () => {
   let test: TestInstance
