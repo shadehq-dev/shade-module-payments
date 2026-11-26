@@ -30,9 +30,9 @@ import { createMollieClient, MOLLIE_API, MOLLIE_WEBHOOK_ID, type MollieClient } 
 import { paymentsPayments } from './payments.sql.ts'
 
 /*
- * The payments service (SHADE decision 0010; a plugin since batch E2, decision 0049 point 9.7). A plugin that requires
+ * The payments service (SHADE decision 0013; a plugin since batch E2, decision 0002 point 9.7). A plugin that requires
  * this one starts a payment with the call `start` and sends the visitor to Mollie's hosted checkout; Mollie's webhook
- * updates the payment, and every change is an event, `payments.payment.<status>` (decision 0053 point 2), which the
+ * updates the payment, and every change is an event, `payments.payment.<status>` (decision 0012 point 24), which the
  * calling plugin hears durably in its `on`. The client enters the Mollie API key in this plugin's settings.
  */
 
@@ -80,7 +80,7 @@ async function mollieFor(ctx: ServiceContext): Promise<MollieClient> {
   return createMollieClient({ apiKey, fetch: (url, init) => pluginFetch(ctx, url, init), baseUrl: providerUrl(ctx, 'mollie') ?? MOLLIE_API })
 }
 
-/** Mollie's breaker is open (SHADE decision 0019 point 13.7): UNAVAILABLE, and the API answers 503 with Retry-After. */
+/** Mollie's breaker is open (SHADE decision 0018 point 13.7): UNAVAILABLE, and the API answers 503 with Retry-After. */
 function unavailableIn(error: unknown): ShadeError | null {
   for (let found = error, depth = 0; found && depth < 5; found = (found as { cause?: unknown }).cause, depth++) {
     if (found instanceof OutboundFailure && found.reason === 'open') {
@@ -92,7 +92,7 @@ function unavailableIn(error: unknown): ShadeError | null {
   return null
 }
 
-// ─── the calls (decision 0053 point 3) ──────────────────────────────────────────────────────────
+// ─── the calls (decision 0012 point 25) ──────────────────────────────────────────────────────────
 
 /**
  * Starts a hosted checkout for `source`, the calling plugin. No permission check: plugins start payments for visitors
@@ -267,7 +267,7 @@ async function emitStatus(ctx: ServiceContext, row: Row, change: PaymentStatus |
 
 /**
  * Mollie's webhook (the public route `POST /webhook`). The request only names a payment: its state is fetched from
- * Mollie (verified by fetching back, SHADE decision 0049 point 9.9). VALIDATION for a body that names no payment of
+ * Mollie (verified by fetching back, SHADE decision 0002 point 9.9). VALIDATION for a body that names no payment of
  * Mollie's shape; a payment this plugin does not know is answered OK and nothing is revealed. Both are refusals,
  * recorded once a minute (`payments.webhook-refused`, the alert rule `payments:webhook-refused`).
  * - A paid amount or currency that differs from what was asked counts as failed.

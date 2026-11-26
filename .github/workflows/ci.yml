@@ -27,7 +27,7 @@ permissions:
 jobs:
   security:
     name: Secrets in this repository's history
-    # Decision 0019: gitleaks over every commit of this repository (the image pinned by digest, as SHADE's
+    # Decision 0018: gitleaks over every commit of this repository (the image pinned by digest, as SHADE's
     # scripts/security-scan.mjs pins it). The runner's own user, so git inside the container trusts the checkout.
     if: ${{ !github.event.repository.private && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # This repository installs only inside the SHADE workspace (decision 0007). The workspace and its
+      # This repository installs only inside the SHADE workspace (decision 0011). The workspace and its
       # submodules are private: SHADE_WORKSPACE_TOKEN is a token that may read the shadehq-dev repositories.
       - uses: actions/checkout@v7
         with:
@@ -72,10 +72,10 @@ jobs:
           cache: pnpm
 
       # The workspace's lockfile locks every repository in it (their SHADE packages are `workspace:*` until they are
-      # published, decision 0020). Also runs `nuxt prepare` for the admin.
+      # published, decision 0005). Also runs `nuxt prepare` for the admin.
       - run: pnpm install --frozen-lockfile
 
-      # Known vulnerabilities in the workspace's lockfile, which holds this repository's dependencies (decision 0019,
+      # Known vulnerabilities in the workspace's lockfile, which holds this repository's dependencies (decision 0018,
       # point 4): a high or critical advisory fails unless the workspace's dependency-audit.json records why.
       - run: pnpm security:audit
 

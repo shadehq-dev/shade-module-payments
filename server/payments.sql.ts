@@ -2,7 +2,7 @@ import { createdAt, id } from '@shadestack/plugin-sdk/server'
 import { index, integer, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 
 /**
- * Payments (SHADE decision 0010): one per hosted checkout. The status follows the provider (fetched again on every
+ * Payments (SHADE decision 0013): one per hosted checkout. The status follows the provider (fetched again on every
  * webhook, never taken from the request). Amounts are whole cents in `currency` (always EUR).
  */
 export const paymentsPayments = pgTable('payments_payments', {

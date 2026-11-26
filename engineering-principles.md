@@ -14,7 +14,7 @@ One source: SHADE's `engineering-principles.md`. The SHADE workspace copies it i
 
 ## Scope
 
-**YAGNI (You Aren't Gonna Need It).** Build what the task needs now. No options, hooks, abstractions or config "for later", and no product feature on speculation. SHADE's core may build a primitive ahead of the plugins that will use it, but never without a user: it ships with its first user, written against the public SDK only (decision 0049 point 2).
+**YAGNI (You Aren't Gonna Need It).** Build what the task needs now. No options, hooks, abstractions or config "for later", and no product feature on speculation. SHADE's core may build a primitive ahead of the plugins that will use it, but never without a user: it ships with its first user, written against the public SDK only (decision 0002 point 2).
 
 **KISS (Keep It Simple).** Prefer the simplest solution that fully solves the problem. Readable beats clever.
 

@@ -3,7 +3,7 @@ import { PAYMENTS_CALLS } from '../shared/calls.ts'
 import { cancelPayment, getPayment, getPayments, refundPayment, startPayment } from './service.ts'
 
 /**
- * What the plugins that require this one may call (SHADE decision 0053 point 3, D8): each reaches only the caller's
+ * What the plugins that require this one may call (SHADE decision 0012 point 25, D8): each reaches only the caller's
  * own payments (`caller`), in the caller's transaction, for whoever caused the call.
  */
 export const provides = definePluginCalls(PAYMENTS_CALLS, {

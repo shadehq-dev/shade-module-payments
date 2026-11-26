@@ -1,6 +1,6 @@
 name: Full
 
-# The browser tests, weekly, by hand and before a release (a release workflow may call it; decision 0020). Never on a
+# The browser tests, weekly, by hand and before a release (a release workflow may call it; decision 0005). Never on a
 # pull request. Off while the repository is private.
 on:
   schedule:
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 40
     # The tests start SHADE's test database themselves (docker compose, shade/scripts/test-database.mjs).
     steps:
-      # This repository installs only inside the SHADE workspace (decision 0007). The workspace and its
+      # This repository installs only inside the SHADE workspace (decision 0011). The workspace and its
       # submodules are private: SHADE_WORKSPACE_TOKEN is a token that may read the shadehq-dev repositories.
       - uses: actions/checkout@v7
         with:
@@ -45,7 +45,7 @@ jobs:
           cache: pnpm
 
       # The workspace's lockfile locks every repository in it (their SHADE packages are `workspace:*` until they are
-      # published, decision 0020). Also runs `nuxt prepare` for the admin.
+      # published, decision 0005). Also runs `nuxt prepare` for the admin.
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm --dir shade build

@@ -6,7 +6,7 @@ import '../shared/actions'
 import { PAYMENT_STATUSES, type Payment, type PaymentsOverview } from '../shared/payments'
 
 /**
- * The payments the plugins took, at /plugins/payments/list (SHADE decision 0010): whether the stored Mollie key runs in test
+ * The payments the plugins took, at /plugins/payments/list (SHADE decision 0013): whether the stored Mollie key runs in test
  * or live mode, the payments that still need it (so an admin knows before replacing it in the plugin's settings), and
  * the list, filtered by status and plugin. The key itself is a setting of the plugin (Plugins, Payments, Settings),
  * stored encrypted and never shown again.
