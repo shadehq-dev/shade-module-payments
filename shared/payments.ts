@@ -2,7 +2,7 @@ import { Id, ListQuery, Timestamp } from '@shadestack/plugin-sdk/shared'
 import * as z from 'zod'
 
 /*
- * Payments (SHADE decision 0010; moved out of core in batch E2, decision 0049 point 9.7): plugins that charge money
+ * Payments (SHADE decision 0013; moved out of core in batch E2, decision 0002 point 9.7): plugins that charge money
  * (the shop, bookings, tickets, donations) start a hosted checkout through this plugin's calls; the client enters the
  * provider's API key in the plugin's settings. Card data never reaches SHADE. Browser-safe: the admin screen and the
  * calling plugins read these shapes.
@@ -23,8 +23,8 @@ export const MOLLIE_API_KEY = /^(test|live)_[A-Za-z0-9]{20,}$/
 export const MAX_PAYMENT_CENTS = 100_000_000
 
 /**
- * A money amount in euros (SHADE's `Money`, decision 0055 point 7.2): whole cents and the currency. Payments take
- * euros only (0055: one business, EUR).
+ * A money amount in euros (SHADE's `Money`, decision 0002 point 21.2): whole cents and the currency. Payments take
+ * euros only (0002: one business, EUR).
  */
 export const EuroAmount = z.strictObject({
   amount: z.number().int().min(0).max(MAX_PAYMENT_CENTS),

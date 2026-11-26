@@ -3,7 +3,7 @@ import * as z from 'zod'
 import { EuroAmount, MAX_PAYMENT_CENTS, Payment } from './payments.ts'
 
 /*
- * The calls this plugin offers the plugins that require it (SHADE decision 0053 point 3, D8): a calling plugin imports
+ * The calls this plugin offers the plugins that require it (SHADE decision 0012 point 25, D8): a calling plugin imports
  * this contract from `@shadestack/plugin-payments/shared` and calls `callPlugin(ctx, 'payments', PAYMENTS_CALLS, name,
  * input)`. Each call reaches only the caller's own payments: another plugin's is NOT_FOUND. The caller checks its own
  * permissions first (a refund is the shop's `commerce.orders.refund`); this plugin checks what is its own to check.

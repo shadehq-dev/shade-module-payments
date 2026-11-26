@@ -13,9 +13,9 @@ export * from './shared/actions.ts'
 export * from './shared/index.ts'
 
 /**
- * Payments (SHADE decision 0010; out of core since batch E2, decision 0049 point 9.7): a hosted checkout through
+ * Payments (SHADE decision 0013; out of core since batch E2, decision 0002 point 9.7): a hosted checkout through
  * Mollie for the plugins that take money. A plugin that requires this one starts, reads, cancels and refunds its own
- * payments through calls (`provides`, decision 0053 point 3) and hears every change as an event
+ * payments through calls (`provides`, decision 0012 point 25) and hears every change as an event
  * (`payments.payment.<status>`). Card data never reaches SHADE.
  */
 export default definePlugin({
@@ -24,7 +24,7 @@ export default definePlugin({
   shade: '^0.1.0',
   description: 'Hosted checkout through Mollie for the plugins that take money.',
 
-  // What it may do (SHADE decision 0008): Mollie's API over https, and its webhook as a public route.
+  // What it may do (SHADE decision 0011): Mollie's API over https, and its webhook as a public route.
   capabilities: {
     http: {},
     network: { hosts: ['api.mollie.com'] }
@@ -42,7 +42,7 @@ export default definePlugin({
 
   provides,
 
-  // Every change of a payment (SHADE decision 0053 point 2): the plugin that started it hears it durably in its `on`.
+  // Every change of a payment (SHADE decision 0012 point 24): the plugin that started it hears it durably in its `on`.
   emits: {
     'payment.pending': { description: 'A payment is waiting for the bank or the card company', data: PaymentEventData },
     'payment.paid': { description: 'A payment was paid', data: PaymentEventData },
@@ -86,7 +86,7 @@ export default definePlugin({
     }
   ],
 
-  // Read-only tools for an AI assistant (SHADE decision 0053 point 7): payments by status, and the latest ones.
+  // Read-only tools for an AI assistant (SHADE decision 0012 point 28): payments by status, and the latest ones.
   mcp: { tools: paymentsTools },
 
   admin: {

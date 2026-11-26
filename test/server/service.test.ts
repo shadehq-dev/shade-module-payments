@@ -59,7 +59,7 @@ describe('payments', () => {
     await expect(listPayments(test.ctx('editor', { plugin: 'payments' }), {})).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 
-  it('says payments are not available while Mollie\'s breaker is open, and starts the same payment once it is back (SHADE decision 0019 point 13)', async () => {
+  it('says payments are not available while Mollie\'s breaker is open, and starts the same payment once it is back (SHADE decision 0018 point 13)', async () => {
     mollie.failCreate = () => {
       throw new OutboundFailure('open', 'api.mollie.com', 'SHADE stopped calling api.mollie.com after repeated failures', Date.now() + 30_000)
     }

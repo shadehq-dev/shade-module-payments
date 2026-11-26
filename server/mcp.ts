@@ -5,7 +5,7 @@ import { PaymentStatus } from '../shared/payments.ts'
 import { paymentsPayments } from './payments.sql.ts'
 
 /*
- * The AI's read-only tools for payments (SHADE decision 0053 point 7): an assistant can answer "how much came in this
+ * The AI's read-only tools for payments (SHADE decision 0012 point 28): an assistant can answer "how much came in this
  * week?" or "which payments failed today?". Each is `safe-for-ai`, gated by `payments.read` (granted to `ai`), and
  * each handler checks it again. A payment holds no customer: these tools give amounts in cents, statuses, the plugin
  * and its record (an order id), never a checkout address. Nothing refunds or changes anything.

@@ -5,7 +5,7 @@
 A SHADE plugin (`payments`): a hosted checkout through Mollie for the plugins that take money (the shop, later bookings'
 deposits, tickets, donations). Visitors pay on Mollie's own page; card data never reaches SHADE. It uses SHADE through
 `@shadestack/plugin-sdk` and works with SHADE `^0.1.0`. Until batch E2 (18 November 2026) this was a part of SHADE's
-core (`shade/features/payments`); SHADE decision 0049 point 9.7 moved the provider logic into this plugin, and core
+core (`shade/features/payments`); SHADE decision 0002 point 9.7 moved the provider logic into this plugin, and core
 kept the safety parts every integration needs: idempotency, incoming webhook verification and the money type.
 
 Its package, `@shadestack/plugin-payments`, has a version line of its own (`versioning: 'own'`, `CHANGELOG.md`) and
@@ -15,7 +15,7 @@ gives the plugins that require it the contract of its calls (`./shared`).
 
 A plugin that takes money `requires: { payments: '^0.1.0' }` (it cannot be switched on before this plugin, which needs
 its Mollie key first) and imports the contract from `@shadestack/plugin-payments/shared` as a peer dependency, never
-this plugin's server code (SHADE decision 0053 point 1):
+this plugin's server code (SHADE decision 0012 point 23):
 
 ```ts
 import { callPlugin } from '@shadestack/plugin-sdk/server'
@@ -27,7 +27,7 @@ const { paymentId, checkoutUrl } = await callPlugin(ctx, 'payments', PAYMENTS_CA
 })
 ```
 
-The calls (SHADE decision 0053 point 3, D8), each on the caller's own payments only (another plugin's is NOT_FOUND):
+The calls (SHADE decision 0012 point 25, D8), each on the caller's own payments only (another plugin's is NOT_FOUND):
 - `start`: a hosted checkout; the same `idempotencyKey` gives the same payment back while it can be paid. CONFLICT while
   no key is stored, for another amount under the same key or a finished payment, or when Mollie refuses (the payment
   is then failed); UNAVAILABLE while SHADE's breaker for Mollie is open (nothing reached Mollie, so the same key starts
@@ -56,7 +56,7 @@ whatever order the events arrive in.
   breaker per host, 10 seconds), no SDK; amounts converted with integer math.
 - The webhook is the public route `POST /webhook`, so Mollie calls `<SHADE_API_URL>/api/v1/account/payments/webhook`
   (300 a minute per IP). Its body only names a payment (`id=tr_…`): verified by fetching back (SHADE's
-  `verifyByFetchingBack`, decision 0049 point 9.9), nothing else in the request is trusted. A body naming no Mollie
+  `verifyByFetchingBack`, decision 0002 point 9.9), nothing else in the request is trusted. A body naming no Mollie
   payment is VALIDATION; one naming a payment this instance never started is answered OK. Both are refusals, audited
   once a minute (`payments.webhook-refused`, `recordPluginRefusal`); five such minutes in a quarter of an hour raise the
   security alert `payments:webhook-refused` (the manifest part `alerts`).

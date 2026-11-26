@@ -2,7 +2,7 @@ import type { PaymentStatus } from '../shared/payments.ts'
 
 /*
  * Mollie's API v2 over the plugin's own `fetch` (`pluginFetch`: https to api.mollie.com only, with SHADE's breaker for
- * the host and a 10-second limit; decisions 0008 point 3 and 0019 point 13), no SDK (https://docs.mollie.com/reference).
+ * the host and a 10-second limit; decisions 0011 point 13 and 0018 point 13), no SDK (https://docs.mollie.com/reference).
  * Errors carry Mollie's `detail`, never the API key. Amounts are whole cents here and Mollie's `"12.34"` strings there,
  * converted with integer math.
  */
@@ -40,7 +40,7 @@ export interface MollieClient {
 }
 
 /**
- * Where Mollie's webhook names the payment, verified by fetching back (SHADE decision 0049 point 9.9): an unsigned form
+ * Where Mollie's webhook names the payment, verified by fetching back (SHADE decision 0002 point 9.9): an unsigned form
  * body `id=tr_…`, the id of Mollie's shape whole. Nothing else in the request is trusted.
  */
 export const MOLLIE_WEBHOOK_ID = { field: 'id', pattern: /tr_[A-Za-z0-9]{4,40}/ }

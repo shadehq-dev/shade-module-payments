@@ -1,4 +1,4 @@
-/** Permissions of the payments plugin, each with its classes (decision 0050; none has any). */
+/** Permissions of the payments plugin, each with its classes (decision 0010; none has any). */
 export const PAYMENTS_ACTIONS = {
   /** The Payments screen: every payment the plugins took, with what each was for. Admins only by default. */
   'payments.payments.read': [],

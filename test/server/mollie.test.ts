@@ -65,7 +65,7 @@ describe('Mollie', () => {
     await expect(provider.getPayment('tr_missing')).rejects.toThrow(/Mollie answered 404: Not found/)
   })
 
-  it('verifies a webhook by fetching back: only a payment id of Mollie\'s shape is asked about (decision 0049 point 9.9)', async () => {
+  it('verifies a webhook by fetching back: only a payment id of Mollie\'s shape is asked about (decision 0002 point 9.9)', async () => {
     const asked: string[] = []
     const fetch = async (id: string) => {
       asked.push(id)
