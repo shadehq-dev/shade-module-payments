@@ -56,10 +56,7 @@ const columns = computed(() => [
 <template>
   <UDashboardPanel id="payments">
     <template #header>
-      <UDashboardNavbar :title="t('payments.title')">
-        <template #leading>
-          <UDashboardSidebarCollapse />
-        </template>
+      <AdminTopBar :title="t('payments.title')">
         <template #right>
           <UBadge
             v-if="overview"
@@ -76,7 +73,7 @@ const columns = computed(() => [
             icon="i-lucide-settings"
           />
         </template>
-      </UDashboardNavbar>
+      </AdminTopBar>
     </template>
 
     <template #body>
