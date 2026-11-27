@@ -95,7 +95,7 @@ export default definePlugin({
       { path: '/plugins/payments/list', name: 'payments', file: 'admin/PaymentsPage.vue' }
     ],
     sidebar: [
-      { label: 'payments.sidebar.payments', icon: 'i-lucide-credit-card', to: '/plugins/payments/list', requires: 'payments.payments.read' }
+      { label: 'payments.sidebar.payments', icon: 'i-lucide-credit-card', to: '/plugins/payments/list', requires: 'payments.payments.read', section: 'sales' }
     ]
   },
 
