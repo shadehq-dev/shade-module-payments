@@ -46,7 +46,8 @@ jobs:
 
   check:
     name: Typecheck and test (the payments plugin, in the SHADE workspace)
-    if: ${{ !github.event.repository.private && !github.event.pull_request.draft }}
+    # The checkout below needs SHADE_WORKSPACE_TOKEN, which a pull request from a fork does not get: skip it there.
+    if: ${{ !github.event.repository.private && !github.event.pull_request.draft && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
