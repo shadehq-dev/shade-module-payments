@@ -29,9 +29,9 @@ describe('payments', () => {
   beforeEach(async () => {
     counters = memoryCounters()
     mollie = fakeMollie()
-    await test.db.delete(paymentsPayments)
-    await test.db.delete(tables.auditLog)
-    await test.db.delete(tables.events)
+    await test.owner.delete(paymentsPayments)
+    await test.owner.delete(tables.auditLog)
+    await test.owner.delete(tables.events)
     await storeMollieKey(test)
   })
   afterEach(() => mollie.restore())
@@ -44,8 +44,8 @@ describe('payments', () => {
   } satisfies StartPaymentInput, plugin)
   const webhook = (id: string) => handleWebhook(as('payments'), webhookBody(id))
   const admin = () => test.ctx('admin', { plugin: 'payments' })
-  const rows = () => test.db.select().from(paymentsPayments)
-  const emitted = async () => (await test.db.select().from(tables.events)).map(event => event.name)
+  const rows = () => test.owner.select().from(paymentsPayments)
+  const emitted = async () => (await test.owner.select().from(tables.events)).map(event => event.name)
 
   it('starts a payment once per idempotency key, with the webhook address, for the plugin that calls', async () => {
     const first = await start()
@@ -108,7 +108,7 @@ describe('payments', () => {
     await webhook('tr_2aaaa')
     mollie.report('tr_2aaaa', { status: 'pending' })
     await webhook('tr_2aaaa')
-    expect((await test.db.select().from(paymentsPayments).where(eq(paymentsPayments.providerPaymentId, 'tr_2aaaa')))[0]).toMatchObject({ status: 'expired' })
+    expect((await test.owner.select().from(paymentsPayments).where(eq(paymentsPayments.providerPaymentId, 'tr_2aaaa')))[0]).toMatchObject({ status: 'expired' })
   })
 
   it('ends in the later status when two webhooks are handled at the same moment', async () => {
