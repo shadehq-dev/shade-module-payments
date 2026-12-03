@@ -129,7 +129,7 @@ export function fakeMollie(): FakeMollie {
 /** Stores a Mollie key in the payments plugin's settings (sealed, as the Plugins page stores it); null removes it. */
 export async function storeMollieKey(test: TestInstance, key: string | null = TEST_MOLLIE_KEY): Promise<void> {
   const sealed = key ? test.ctx('admin', { plugin: 'payments' }).vault!.seal(key) : null
-  await test.db.update(tables.plugins).set({ secrets: sealed ? { mollieApiKey: sealed } : {} } as never).where(eq(tables.plugins.name, 'payments'))
+  await test.owner.update(tables.plugins).set({ secrets: sealed ? { mollieApiKey: sealed } : {} } as never).where(eq(tables.plugins.name, 'payments'))
 }
 
 /** Mollie calls the webhook for a payment, as it does after every change (`id=tr_…`, form-encoded). */
