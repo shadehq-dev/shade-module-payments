@@ -28,8 +28,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: shadehq-dev/shade-workspace
-          submodules: recursive
           token: ${{ secrets.SHADE_WORKSPACE_TOKEN }}
+
+      # The workspace's discord and project modules are private repositories that this token must not read: initialise
+      # every other submodule, and remove the two empty folders so pnpm's lockfile check sees those projects as absent.
+      - name: The workspace's public submodules
+        run: |
+          git submodule update --init --depth 1 -- $(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}' | grep -v -e '^plugins/discord$' -e '^plugins/project$')
+          rmdir plugins/discord plugins/project
 
       - name: The payments plugin at the commit under test
         working-directory: plugins/payments
