@@ -1,12 +1,12 @@
 import { fileURLToPath } from 'node:url'
-import { checkPluginTexts, validatePlugin } from '@shadestack/plugin-sdk/testing'
+import { checkModuleTexts, validateModule } from '@shadestack/module-sdk/testing'
 import { describe, expect, it } from 'vitest'
-import payments from '../plugin.ts'
+import payments from '../module.ts'
 import { PAYMENTS_CALLS } from '../shared/calls.ts'
 
 describe('payments manifest', () => {
   it('passes the loader checks: Mollie over https, its key a secret, its calls, events and alert rule', () => {
-    expect(() => validatePlugin(payments)).not.toThrow()
+    expect(() => validateModule(payments)).not.toThrow()
     expect(payments.capabilities).toEqual({ http: {}, network: { hosts: ['api.mollie.com'] } })
     expect(payments.settings?.secrets).toEqual(['mollieApiKey'])
     // The calls it offers are exactly its published contract.
@@ -18,6 +18,6 @@ describe('payments manifest', () => {
   })
 
   it('has its texts in English and Dutch', () => {
-    expect(checkPluginTexts(payments, fileURLToPath(new URL('..', import.meta.url)))).toEqual([])
+    expect(checkModuleTexts(payments, fileURLToPath(new URL('..', import.meta.url)))).toEqual([])
   })
 })

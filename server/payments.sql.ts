@@ -1,4 +1,4 @@
-import { createdAt, id } from '@shadestack/plugin-sdk/server'
+import { createdAt, id } from '@shadestack/module-sdk/server'
 import { index, integer, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 
 /**
@@ -7,9 +7,9 @@ import { index, integer, pgTable, text, timestamp, uniqueIndex } from 'drizzle-o
  */
 export const paymentsPayments = pgTable('payments_payments', {
   id: id(),
-  /** The plugin it is for: `commerce`. */
+  /** The module it is for: `commerce`. */
   source: text('source').notNull(),
-  /** The plugin's own record: an order id. */
+  /** The module's own record: an order id. */
   reference: text('reference').notNull(),
   amountCents: integer('amount_cents').notNull(),
   refundedCents: integer('refunded_cents').notNull().default(0),

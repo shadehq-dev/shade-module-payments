@@ -2,7 +2,7 @@
 
 These rules apply to every change in this repo. They sit on top of the project's own conventions in its AGENTS.md or CLAUDE.md; when the two disagree, the project conventions win.
 
-One source: SHADE's `engineering-principles.md`. The SHADE workspace copies it into the docs, the site, the official plugins and itself (`pnpm copies --write`), and its `pnpm test` fails while a copy differs: change it in SHADE, not in a copy.
+One source: SHADE's `engineering-principles.md`. The SHADE workspace copies it into the docs, the site, the official modules and itself (`pnpm copies --write`), and its `pnpm test` fails while a copy differs: change it in SHADE, not in a copy.
 
 ## Before changing code
 
@@ -14,7 +14,7 @@ One source: SHADE's `engineering-principles.md`. The SHADE workspace copies it i
 
 ## Scope
 
-**YAGNI (You Aren't Gonna Need It).** Build what the task needs now. No options, hooks, abstractions or config "for later", and no product feature on speculation. SHADE's core may build a primitive ahead of the plugins that will use it, but never without a user: it ships with its first user, written against the public SDK only (decision 0002 point 2).
+**YAGNI (You Aren't Gonna Need It).** Build what the task needs now. No options, hooks, abstractions or config "for later", and no product feature on speculation. SHADE's core may build a primitive ahead of the modules that will use it, but never without a user: it ships with its first user, written against the public SDK only (decision 0002 point 2).
 
 **KISS (Keep It Simple).** Prefer the simplest solution that fully solves the problem. Readable beats clever.
 
@@ -34,15 +34,15 @@ One source: SHADE's `engineering-principles.md`. The SHADE workspace copies it i
 
 **Composition over Inheritance.** Prefer small functions and composables over class hierarchies and base classes.
 
-**Tests in a mirrored tree.** Tests live outside the code that runs, in a `test/` folder at each package's root that mirrors the source path: in SHADE `src/x/y.ts` is tested by `test/x/y.test.ts`, in a plugin `server/cart.ts` by `test/server/cart.test.ts`, and in the site `src/lib/sitemap.ts` by `test/src/lib/sitemap.test.ts`. A test goes where the file it would fail for is; one that fits no single file goes in a named folder of `test/` (`sweep/`, `flows/`, `contract/`, `migrations/`, `checks/`), not a made-up mirror. Helpers and fixtures only tests use go in `test/testing/`, and the name is `fixtures`. What a package exports for others, such as a testing entry, stays in its source. Browser tests stay in `e2e/`.
+**Tests in a mirrored tree.** Tests live outside the code that runs, in a `test/` folder at each package's root that mirrors the source path: in SHADE `src/x/y.ts` is tested by `test/x/y.test.ts`, in a module `server/cart.ts` by `test/server/cart.test.ts`, and in the site `src/lib/sitemap.ts` by `test/src/lib/sitemap.test.ts`. A test goes where the file it would fail for is; one that fits no single file goes in a named folder of `test/` (`sweep/`, `flows/`, `contract/`, `migrations/`, `checks/`), not a made-up mirror. Helpers and fixtures only tests use go in `test/testing/`, and the name is `fixtures`. What a package exports for others, such as a testing entry, stays in its source. Browser tests stay in `e2e/`.
 
 ## Safety
 
-**Validate at the boundaries.** Treat everything from outside (requests, forms, files, env vars, third-party APIs, plugins) as untrusted. Validate and type it where it enters; trust it inside.
+**Validate at the boundaries.** Treat everything from outside (requests, forms, files, env vars, third-party APIs, modules) as untrusted. Validate and type it where it enters; trust it inside.
 
 **Fail Fast.** Detect invalid state early and fail loudly with a clear error. Never swallow errors silently or return fake defaults to hide them.
 
-**Least Privilege.** Code, users and plugins get only the permissions they need. Never widen access to make something work.
+**Least Privilege.** Code, users and modules get only the permissions they need. Never widen access to make something work.
 
 **Defense in Depth.** Security checks are not skipped because another layer "probably" handles it. Keep authorization, escaping, parameterized queries and rate limits where they apply.
 

@@ -1,17 +1,17 @@
-import { stubPluginNetwork, tables, type OutboundRequest, type TestInstance } from '@shadestack/plugin-sdk/testing'
-import type { ServiceContext } from '@shadestack/plugin-sdk/server'
+import { stubModuleNetwork, tables, type OutboundRequest, type TestInstance } from '@shadestack/module-sdk/testing'
+import type { ServiceContext } from '@shadestack/module-sdk/server'
 import { eq } from 'drizzle-orm'
 import type { PaymentStatus } from '../shared/payments.ts'
 import { fromMollieAmount, toMollieAmount } from '../server/mollie.ts'
 import { handleWebhook } from '../server/service.ts'
 
 /*
- * A stand-in for Mollie's API in a plugin's tests (`@shadestack/plugin-payments/testing`): the payments plugin's calls
- * to api.mollie.com reach this instead (`stubPluginNetwork`), nothing leaves the machine. Tests set what "Mollie"
+ * A stand-in for Mollie's API in a module's tests (`@shadestack/module-payments/testing`): the payments module's calls
+ * to api.mollie.com reach this instead (`stubModuleNetwork`), nothing leaves the machine. Tests set what "Mollie"
  * reports and read what was asked of it. For tests only.
  */
 
-/** A test key for the plugin's settings: test mode, no real money. */
+/** A test key for the module's settings: test mode, no real money. */
 export const TEST_MOLLIE_KEY = 'test_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 
 /** A payment as the fake keeps it. */
@@ -122,11 +122,11 @@ export function fakeMollie(): FakeMollie {
       ...(answered.refundedCents ? { amountRefunded: { value: toMollieAmount(answered.refundedCents), currency: answered.currency } } : {})
     })
   }
-  fake.restore = stubPluginNetwork({ resolve: async () => ['8.8.8.8'], send })
+  fake.restore = stubModuleNetwork({ resolve: async () => ['8.8.8.8'], send })
   return fake
 }
 
-/** Stores a Mollie key in the payments plugin's settings (sealed, as the Plugins page stores it); null removes it. */
+/** Stores a Mollie key in the payments module's settings (sealed, as the Modules page stores it); null removes it. */
 export async function storeMollieKey(test: TestInstance, key: string | null = TEST_MOLLIE_KEY): Promise<void> {
   const sealed = key ? test.ctx('admin', { plugin: 'payments' }).vault!.seal(key) : null
   await test.owner.update(tables.plugins).set({ secrets: sealed ? { mollieApiKey: sealed } : {} } as never).where(eq(tables.plugins.name, 'payments'))
@@ -135,11 +135,11 @@ export async function storeMollieKey(test: TestInstance, key: string | null = TE
 /** Mollie calls the webhook for a payment, as it does after every change (`id=tr_…`, form-encoded). */
 export const webhookBody = (id: string) => `id=${id}`
 
-/** Mollie calls the payments plugin's webhook for a payment, as after every change: the change is stated as an event. */
+/** Mollie calls the payments module's webhook for a payment, as after every change: the change is stated as an event. */
 export const callMollieWebhook = (test: TestInstance, id: string) => handleWebhook(test.ctx(null, { plugin: 'payments' }), webhookBody(id))
 
-/** The same with a context SHADE made for the payments plugin (a seed outside a test instance). */
+/** The same with a context SHADE made for the payments module (a seed outside a test instance). */
 export const mollieWebhook = (ctx: ServiceContext, id: string) => handleWebhook(ctx, webhookBody(id))
 
-/** The payments table, for a test that reads what the plugin stored. */
+/** The payments table, for a test that reads what the module stored. */
 export { paymentsPayments } from '../server/payments.sql.ts'

@@ -1,5 +1,5 @@
 {
-  "name": "@shadestack/plugin-payments",
+  "name": "@shadestack/module-payments",
   "version": "0.1.0",
   "versioning": "own",
   "private": true,
@@ -18,12 +18,12 @@
   },
   "description": "Payments: a SHADE plugin (hosted checkout through Mollie for the plugins that take money), with the contract of its calls for those plugins (`./shared`).",
   "exports": {
-    ".": "./plugin.ts",
+    ".": "./module.ts",
     "./shared": "./shared/index.ts",
     "./testing": "./testing/index.ts"
   },
   "files": [
-    "plugin.ts",
+    "module.ts",
     "admin/",
     "server/",
     "shared/",
@@ -34,11 +34,11 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node node_modules/@shadestack/e2e/run.ts test --config e2e/playwright.config.ts",
-    "package": "shade-plugin build --out dist",
+    "package": "shade-module build --out dist",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@shadestack/plugin-sdk": "workspace:^",
+    "@shadestack/module-sdk": "workspace:^",
     "drizzle-orm": "^0.45.3",
     "zod": "^4.6.7"
   },

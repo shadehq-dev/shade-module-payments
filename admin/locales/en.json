@@ -2,7 +2,7 @@
   "payments": {
     "plugin": {
       "title": "Payments",
-      "description": "Hosted checkout through Mollie for the plugins that take money: the shop, bookings, tickets."
+      "description": "Hosted checkout through Mollie for the modules that take money: the shop, bookings, tickets."
     },
     "sidebar": {
       "payments": "Payments"
@@ -27,7 +27,7 @@
       "unpaidHelp": "Failed, expired or cancelled before payment."
     },
     "title": "Payments",
-    "intro": "Plugins that charge money (the shop, bookings, tickets) take payments through Mollie. Visitors pay on Mollie's own checkout page; card details never reach this site.",
+    "intro": "Modules that charge money (the shop, bookings, tickets) take payments through Mollie. Visitors pay on Mollie's own checkout page; card details never reach this site.",
     "settingsLink": "Mollie key",
     "live": "Live: real payments",
     "testMode": "Test mode",
@@ -39,7 +39,7 @@
       "description": "For",
       "amount": "Amount",
       "refunded": "{amount} refunded",
-      "source": "Plugin",
+      "source": "Module",
       "status": "Status",
       "empty": "No payments yet."
     },
@@ -57,7 +57,7 @@
     },
     "filters": {
       "allStatuses": "Every status",
-      "plugin": "Plugin name"
+      "plugin": "Module name"
     },
     "errors": {
       "refundAtMost": "At most {cents} cents can still be refunded",

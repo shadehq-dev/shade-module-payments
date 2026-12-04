@@ -1,7 +1,7 @@
 import type { PaymentStatus } from '../shared/payments.ts'
 
 /*
- * Mollie's API v2 over the plugin's own `fetch` (`pluginFetch`: https to api.mollie.com only, with SHADE's breaker for
+ * Mollie's API v2 over the module's own `fetch` (`moduleFetch`: https to api.mollie.com only, with SHADE's breaker for
  * the host and a 10-second limit; decisions 0011 point 13 and 0018 point 13), no SDK (https://docs.mollie.com/reference).
  * Errors carry Mollie's `detail`, never the API key. Amounts are whole cents here and Mollie's `"12.34"` strings there,
  * converted with integer math.
@@ -10,11 +10,11 @@ import type { PaymentStatus } from '../shared/payments.ts'
 /** Mollie's API. */
 export const MOLLIE_API = 'https://api.mollie.com/v2'
 
-/** How the client reaches Mollie: the plugin's `fetch`, so SHADE's rules for outgoing calls hold. */
+/** How the client reaches Mollie: the module's `fetch`, so SHADE's rules for outgoing calls hold. */
 export type MollieFetch = (url: string, init: RequestInit) => Promise<Response>
 
 export interface MollieOptions {
-  /** `live_…` or `test_…`, the plugin's secret setting. */
+  /** `live_…` or `test_…`, the module's secret setting. */
   apiKey: string
   fetch: MollieFetch
   /** Default `MOLLIE_API`. */
