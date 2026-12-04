@@ -93,7 +93,7 @@ describe('payments', () => {
     const refused = await listAudit(admin(), { action: 'payments.webhook-refused' })
     // One entry for the subject in this minute, whatever the reason.
     expect(refused.total).toBe(1)
-    expect(refused.items[0]).toMatchObject({ targetType: 'plugin', targetId: 'payments', meta: { reason: 'unknown' } })
+    expect(refused.items[0]).toMatchObject({ targetType: 'package', targetId: 'payments', meta: { reason: 'unknown' } })
   })
 
   it('keeps a paid payment paid when a late report says open, and a finished one closed', async () => {
