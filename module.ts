@@ -21,7 +21,7 @@ export * from './shared/index.ts'
 export default defineModule({
   name: 'payments',
   version: '0.1.0',
-  shade: '^0.1.0',
+  shade: '^0.1.0-next.0',
   description: 'Hosted checkout through Mollie for the plugins that take money.',
 
   // What it may do (SHADE decision 0011): Mollie's API over https, and its webhook as a public route.
