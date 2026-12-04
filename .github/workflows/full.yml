@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   browser:
-    name: Browser tests (the payments plugin, in the SHADE workspace)
+    name: Browser tests (the payments module, in the SHADE workspace)
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -34,11 +34,11 @@ jobs:
       # every other submodule, and remove the two empty folders so pnpm's lockfile check sees those projects as absent.
       - name: The workspace's public submodules
         run: |
-          git submodule update --init --depth 1 -- $(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}' | grep -v -e '^plugins/discord$' -e '^plugins/project$')
-          rmdir plugins/discord plugins/project
+          git submodule update --init --depth 1 -- $(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}' | grep -v -e '^modules/discord$' -e '^modules/project$')
+          rmdir modules/discord modules/project
 
       - name: The payments plugin at the commit under test
-        working-directory: plugins/payments
+        working-directory: modules/payments
         run: |
           git fetch --depth 1 origin ${{ github.sha }}
           git checkout --quiet ${{ github.sha }}
@@ -58,12 +58,12 @@ jobs:
 
       - run: pnpm --filter @shadestack/e2e exec playwright install --with-deps chromium
 
-      - run: pnpm --dir plugins/payments test:e2e
+      - run: pnpm --dir modules/payments test:e2e
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
           path: |
-            plugins/payments/e2e/test-results
+            modules/payments/e2e/test-results
           retention-days: 7

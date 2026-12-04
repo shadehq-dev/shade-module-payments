@@ -45,7 +45,7 @@ jobs:
           git --redact --no-banner --exit-code 1 /repo
 
   check:
-    name: Typecheck and test (the payments plugin, in the SHADE workspace)
+    name: Typecheck and test (the payments module, in the SHADE workspace)
     # The checkout below needs SHADE_WORKSPACE_TOKEN, which a pull request from a fork does not get: skip it there.
     if: ${{ !github.event.repository.private && !github.event.pull_request.draft && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
@@ -62,11 +62,11 @@ jobs:
       # every other submodule, and remove the two empty folders so pnpm's lockfile check sees those projects as absent.
       - name: The workspace's public submodules
         run: |
-          git submodule update --init --depth 1 -- $(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}' | grep -v -e '^plugins/discord$' -e '^plugins/project$')
-          rmdir plugins/discord plugins/project
+          git submodule update --init --depth 1 -- $(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}' | grep -v -e '^modules/discord$' -e '^modules/project$')
+          rmdir modules/discord modules/project
 
       - name: The payments plugin at the commit under test
-        working-directory: plugins/payments
+        working-directory: modules/payments
         run: |
           git fetch --depth 1 origin ${{ github.sha }}
           git checkout --quiet ${{ github.sha }}
@@ -86,6 +86,6 @@ jobs:
       # point 4): a high or critical advisory fails unless the workspace's dependency-audit.json records why.
       - run: pnpm security:audit
 
-      - run: pnpm --dir plugins/payments typecheck
+      - run: pnpm --dir modules/payments typecheck
 
-      - run: pnpm --dir plugins/payments test
+      - run: pnpm --dir modules/payments test
