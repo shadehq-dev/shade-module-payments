@@ -3,17 +3,17 @@ import {
   assertCan,
   conflict,
   emit,
-  getPluginSettings,
+  getModuleSettings,
   inTransaction,
   notFound,
   normalizeUuid,
   OutboundFailure,
   pageOf,
   parseInput,
-  pluginFetch,
+  moduleFetch,
   providerUrl,
   recordAudit,
-  recordPluginRefusal,
+  recordModuleRefusal,
   ShadeError,
   toIso,
   toIsoOrNull,
@@ -21,7 +21,7 @@ import {
   verifyByFetchingBack,
   type Paginated,
   type ServiceContext
-} from '@shadestack/plugin-sdk/server'
+} from '@shadestack/module-sdk/server'
 import type * as z from 'zod'
 import { RefundPaymentInput, StartPaymentInput } from '../shared/calls.ts'
 import { MOLLIE_API_KEY, PaymentListQuery, type Payment, type PaymentsOverview, type PaymentStatus } from '../shared/payments.ts'
@@ -30,10 +30,10 @@ import { createMollieClient, MOLLIE_API, MOLLIE_WEBHOOK_ID, type MollieClient } 
 import { paymentsPayments } from './payments.sql.ts'
 
 /*
- * The payments service (SHADE decision 0013; a plugin since batch E2, decision 0002 point 9.7). A plugin that requires
+ * The payments service (SHADE decision 0013; a module since batch E2, decision 0002 point 9.7). A module that requires
  * this one starts a payment with the call `start` and sends the visitor to Mollie's hosted checkout; Mollie's webhook
  * updates the payment, and every change is an event, `payments.payment.<status>` (decision 0012 point 24), which the
- * calling plugin hears durably in its `on`. The client enters the Mollie API key in this plugin's settings.
+ * calling module hears durably in its `on`. The client enters the Mollie API key in this module's settings.
  */
 
 type Row = typeof paymentsPayments.$inferSelect
@@ -67,17 +67,17 @@ export function toPayment(row: Row): Payment {
 
 // ─── Mollie ─────────────────────────────────────────────────────────────────────────────────────
 
-/** The stored key, or null while none is (the plugin needs setup until then, so this is rare). */
+/** The stored key, or null while none is (the module needs setup until then, so this is rare). */
 async function apiKeyOf(ctx: ServiceContext): Promise<string | null> {
-  const { mollieApiKey } = await getPluginSettings<Partial<PaymentsSettingValues>>(ctx, 'payments')
+  const { mollieApiKey } = await getModuleSettings<Partial<PaymentsSettingValues>>(ctx, 'payments')
   return typeof mollieApiKey === 'string' && MOLLIE_API_KEY.test(mollieApiKey) ? mollieApiKey : null
 }
 
-/** Mollie with the stored key, through the plugin's `fetch`. CONFLICT while no key is stored. */
+/** Mollie with the stored key, through the module's `fetch`. CONFLICT while no key is stored. */
 async function mollieFor(ctx: ServiceContext): Promise<MollieClient> {
   const apiKey = await apiKeyOf(ctx)
   if (!apiKey) throw conflict({ key: 'payments.errors.notSetUp' }, 'Payments are not set up')
-  return createMollieClient({ apiKey, fetch: (url, init) => pluginFetch(ctx, url, init), baseUrl: providerUrl(ctx, 'mollie') ?? MOLLIE_API })
+  return createMollieClient({ apiKey, fetch: (url, init) => moduleFetch(ctx, url, init), baseUrl: providerUrl(ctx, 'mollie') ?? MOLLIE_API })
 }
 
 /** Mollie's breaker is open (SHADE decision 0018 point 13.7): UNAVAILABLE, and the API answers 503 with Retry-After. */
@@ -95,12 +95,12 @@ function unavailableIn(error: unknown): ShadeError | null {
 // ─── the calls (decision 0012 point 25) ──────────────────────────────────────────────────────────
 
 /**
- * Starts a hosted checkout for `source`, the calling plugin. No permission check: plugins start payments for visitors
+ * Starts a hosted checkout for `source`, the calling module. No permission check: modules start payments for visitors
  * after their own checks.
  * - CONFLICT when no key is stored or Mollie refuses (the payment is then marked failed, unless another start with the
  *   same key got a checkout meanwhile: that one is given back). UNAVAILABLE while Mollie's breaker is open: nothing
  *   reached Mollie, so the same key starts it once Mollie is back.
- * - The same `idempotencyKey` (per plugin) returns the payment already started instead of a second one while it can
+ * - The same `idempotencyKey` (per module) returns the payment already started instead of a second one while it can
  *   still be paid (open or pending); CONFLICT for a finished one, or for another amount under the same key.
  * - Mollie's webhook is `<apiUrl>/api/v1/account/payments/webhook`.
  */
@@ -163,7 +163,7 @@ function livingCheckout(row: Row): { paymentId: string, checkoutUrl: string } | 
   return row.checkoutUrl && (row.status === 'open' || row.status === 'pending') ? { paymentId: row.id, checkoutUrl: row.checkoutUrl } : null
 }
 
-/** One of `source`'s payments. NOT_FOUND, also for another plugin's. */
+/** One of `source`'s payments. NOT_FOUND, also for another module's. */
 export async function getPayment(ctx: ServiceContext, source: string, id: string): Promise<Payment> {
   const key = normalizeUuid(id)
   const [row] = key ? await ctx.db.select().from(paymentsPayments).where(and(eq(paymentsPayments.id, key), eq(paymentsPayments.source, source))) : []
@@ -171,7 +171,7 @@ export async function getPayment(ctx: ServiceContext, source: string, id: string
   return toPayment(row)
 }
 
-/** Several of `source`'s payments in one query, in no set order. Another plugin's, an unknown id and one that is no uuid are left out. */
+/** Several of `source`'s payments in one query, in no set order. Another module's, an unknown id and one that is no uuid are left out. */
 export async function getPayments(ctx: ServiceContext, source: string, ids: readonly string[]): Promise<Payment[]> {
   const keys = [...new Set(ids.map(id => normalizeUuid(id)).filter((key): key is string => !!key))]
   if (!keys.length) return []
@@ -209,7 +209,7 @@ export async function cancelPayment(ctx: ServiceContext, source: string, id: str
 
 /**
  * Refunds (part of) one of `source`'s paid payments (an order refund): the payment afterwards. CONFLICT unless it is
- * paid, or when the amount is more than what is left; NOT_FOUND for another plugin's payment. Audited, and told
+ * paid, or when the amount is more than what is left; NOT_FOUND for another module's payment. Audited, and told
  * (`payments.payment.refunded`).
  * The payment row stays locked from the check until the refund is recorded (in the caller's transaction when it has
  * one), so a second refund of the same payment waits and then sees this one: refunds made at the same moment are all
@@ -268,13 +268,13 @@ async function emitStatus(ctx: ServiceContext, row: Row, change: PaymentStatus |
 /**
  * Mollie's webhook (the public route `POST /webhook`). The request only names a payment: its state is fetched from
  * Mollie (verified by fetching back, SHADE decision 0002 point 9.9). VALIDATION for a body that names no payment of
- * Mollie's shape; a payment this plugin does not know is answered OK and nothing is revealed. Both are refusals,
+ * Mollie's shape; a payment this module does not know is answered OK and nothing is revealed. Both are refusals,
  * recorded once a minute (`payments.webhook-refused`, the alert rule `payments:webhook-refused`).
  * - A paid amount or currency that differs from what was asked counts as failed.
  * - Refunds Mollie reports that are not recorded yet (one made in Mollie's dashboard) are taken over.
  * - Each change is an event in the same transaction (`payments.payment.<status>`, `payments.payment.refunded`), which
- *   the plugin that started the payment hears durably: retried when its handler fails, and kept while it is off.
- * Nobody signed in started it: it runs as this plugin's own actor.
+ *   the module that started the payment hears durably: retried when its handler fails, and kept while it is off.
+ * Nobody signed in started it: it runs as this module's own actor.
  */
 export async function handleWebhook(ctx: ServiceContext, rawBody: string): Promise<void> {
   const mollie = await mollieFor(ctx)
@@ -306,7 +306,7 @@ export async function handleWebhook(ctx: ServiceContext, rawBody: string): Promi
     return null
   })
   if (verdict === null) return
-  await recordPluginRefusal(ctx, {
+  await recordModuleRefusal(ctx, {
     action: WEBHOOK_REFUSED,
     subject: 'mollie',
     summary: verdict === 'no-id' ? 'Refused a payment webhook that named no Mollie payment' : 'Refused a payment webhook about a payment this instance does not know',
@@ -318,7 +318,7 @@ export async function handleWebhook(ctx: ServiceContext, rawBody: string): Promi
 
 // ─── the admin ──────────────────────────────────────────────────────────────────────────────────
 
-/** Payments, newest first, by status or plugin. Permission: `payments.payments.read`. */
+/** Payments, newest first, by status or module. Permission: `payments.payments.read`. */
 export async function listPayments(ctx: ServiceContext, query: z.input<typeof PaymentListQuery>): Promise<Paginated<Payment>> {
   assertCan(ctx.actor, 'payments.payments.read')
   const parsed = parseInput(PaymentListQuery, query)

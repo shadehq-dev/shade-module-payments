@@ -1,20 +1,20 @@
 import { fileURLToPath } from 'node:url'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { callPlugin, OutboundFailure, type ShadePlugin } from '@shadestack/plugin-sdk/server'
-import { grantCapability, listAudit, tables, testInstance, type TestInstance, memoryCounters } from '@shadestack/plugin-sdk/testing'
-import payments from '../../plugin.ts'
+import { callModule, OutboundFailure, type ShadeModule } from '@shadestack/module-sdk/server'
+import { grantCapability, listAudit, tables, testInstance, type TestInstance, memoryCounters } from '@shadestack/module-sdk/testing'
+import payments from '../../module.ts'
 import { PAYMENTS_CALLS, type StartPaymentInput } from '../../shared/calls.ts'
 import { paymentsPayments } from '../../server/payments.sql.ts'
 import { handleWebhook, listPayments, paymentsOverview } from '../../server/service.ts'
 import { fakeMollie, storeMollieKey, webhookBody, type FakeMollie } from '../../testing/index.ts'
 
-const pluginDirs = { payments: fileURLToPath(new URL('../..', import.meta.url)) }
+const moduleDirs = { payments: fileURLToPath(new URL('../..', import.meta.url)) }
 
-/** The shop and the rentals take payments (they require this plugin); the third takes none. */
-const shop: ShadePlugin = { name: 'shop', version: '1.0.0', description: 'Takes payments', requires: { payments: '^0.1.0' } }
-const rentals: ShadePlugin = { name: 'rentals', version: '1.0.0', description: 'Takes payments too', requires: { payments: '^0.1.0' } }
-const quiet: ShadePlugin = { name: 'quiet', version: '1.0.0', description: 'Takes none' }
+/** The shop and the rentals take payments (they require this module); the third takes none. */
+const shop: ShadeModule = { name: 'shop', version: '1.0.0', description: 'Takes payments', requires: { payments: '^0.1.0' } }
+const rentals: ShadeModule = { name: 'rentals', version: '1.0.0', description: 'Takes payments too', requires: { payments: '^0.1.0' } }
+const quiet: ShadeModule = { name: 'quiet', version: '1.0.0', description: 'Takes none' }
 
 describe('payments', () => {
   let test: TestInstance
@@ -22,7 +22,7 @@ describe('payments', () => {
   let counters: ReturnType<typeof memoryCounters>
 
   beforeAll(async () => {
-    test = await testInstance([payments, shop, rentals, quiet], { pluginDirs, context: () => ({ counters }) })
+    test = await testInstance([payments, shop, rentals, quiet], { moduleDirs, context: () => ({ counters }) })
     await grantCapability(test.db, 'payments', 'network', { hosts: ['api.mollie.com'] })
   }, 60_000)
   afterAll(() => test.close())
@@ -36,9 +36,9 @@ describe('payments', () => {
   })
   afterEach(() => mollie.restore())
 
-  /** The context SHADE gives a plugin's code: the shop's by default, as its own actor. */
+  /** The context SHADE gives a module's code: the shop's by default, as its own actor. */
   const as = (name = 'shop') => test.ctx(null, { plugin: name })
-  const call = <K extends keyof typeof PAYMENTS_CALLS>(name: K, input: Parameters<typeof callPlugin<typeof PAYMENTS_CALLS, K>>[4], plugin = 'shop') => callPlugin(as(plugin), 'payments', PAYMENTS_CALLS, name, input)
+  const call = <K extends keyof typeof PAYMENTS_CALLS>(name: K, input: Parameters<typeof callModule<typeof PAYMENTS_CALLS, K>>[4], plugin = 'shop') => callModule(as(plugin), 'payments', PAYMENTS_CALLS, name, input)
   const start = (key = 'checkout-1', cents = 2550, plugin = 'shop') => call('start', {
     reference: 'order-1', amount: { amount: cents, currency: 'EUR' }, description: 'Bestelling 1001', redirectUrl: 'https://example.org/bedankt', locale: 'nl', idempotencyKey: key
   } satisfies StartPaymentInput, plugin)
@@ -226,7 +226,7 @@ describe('payments', () => {
     await expect(call('refund', { id: paymentId, amount: { amount: 100, currency: 'EUR' } }, 'rentals')).rejects.toMatchObject({ code: 'NOT_FOUND' })
     await expect(call('cancel', { id: paymentId }, 'rentals')).rejects.toMatchObject({ code: 'NOT_FOUND' })
     expect(mollie.refunds).toEqual([])
-    // The same idempotency key of another plugin is another payment.
+    // The same idempotency key of another module is another payment.
     const theirs = await start('checkout-1', 500, 'rentals')
     expect(theirs.paymentId).not.toBe(paymentId)
     expect((await call('getMany', { ids: [paymentId, theirs.paymentId, 'not-a-uuid'] })).map(payment => payment.id)).toEqual([paymentId])

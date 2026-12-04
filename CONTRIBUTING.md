@@ -1,14 +1,14 @@
-# Contributing to the payments plugin
+# Contributing to the payments module
 
-Thanks for helping. This repository is the Payments plugin for SHADE: a hosted checkout through Mollie for the plugins that take money. What it does is in the [README](README.md).
+Thanks for helping. This repository is the Payments module for SHADE: a hosted checkout through Mollie for the modules that take money. What it does is in the [README](README.md).
 
 ## Issues
 
-Please open an issue for a bug in the plugin, a question, or an idea. For a bug, the steps to reproduce it and the
-versions of the plugin and of SHADE you used help most. Search the existing issues first.
+Please open an issue for a bug in the module, a question, or an idea. For a bug, the steps to reproduce it and the
+versions of the module and of SHADE you used help most. Search the existing issues first.
 
-A bug in SHADE itself or its plugin SDK belongs in [`shadehq-dev/shade`](https://github.com/shadehq-dev/shade).
-The documentation, this plugin's pages included, is in [`shadehq-dev/shade-docs`](https://github.com/shadehq-dev/shade-docs).
+A bug in SHADE itself or its module SDK belongs in [`shadehq-dev/shade`](https://github.com/shadehq-dev/shade).
+The documentation, this module's pages included, is in [`shadehq-dev/shade-docs`](https://github.com/shadehq-dev/shade-docs).
 
 ## Pull requests
 
@@ -38,7 +38,7 @@ Use your real name. Forgot it on earlier commits? `git rebase --signoff main` ad
 ### Run the checks
 
 CI does not run on pull requests yet, so run the checks yourself before you open one (Node 26 or later, pnpm and
-Docker). The plugin builds against SHADE's plugin SDK, which is not on npm yet: it installs in the SHADE workspace,
+Docker). The module builds against SHADE's module SDK, which is not on npm yet: it installs in the SHADE workspace,
 with this repository at `plugins/payments` (see the [README](README.md)). From `plugins/payments`:
 
 ```sh
@@ -53,7 +53,7 @@ A change to `server/payments.sql.ts` runs `pnpm db:generate`; commit what it wri
 
 - One pull request does one thing, with its tests.
 - The working rules are in [engineering-principles.md](engineering-principles.md).
-- The plugin uses SHADE only through `@shadestack/plugin-sdk`.
+- The module uses SHADE only through `@shadestack/module-sdk`.
 - A change to what accounts can do comes with a pull request in
   [`shade-docs`](https://github.com/shadehq-dev/shade-docs) that updates its page. The two link each other.
 - No new dependency without asking in the issue first.

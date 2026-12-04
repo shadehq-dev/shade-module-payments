@@ -1,15 +1,15 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
 /*
- * The admin, against SHADE's test instance with this plugin installed as a package (SHADE's e2e/plugin-config.ts).
- * Run with `pnpm test:e2e` after building SHADE. The key is the plugin's secret setting (the Plugins page's form);
+ * The admin, against SHADE's test instance with this module installed as a package (SHADE's e2e/module-config.ts).
+ * Run with `pnpm test:e2e` after building SHADE. The key is the module's secret setting (the Modules page's form);
  * its screen lists the payments. Nothing calls Mollie here: the keys are made up.
  */
 
-interface CatalogPlugin { name: string, settings: { values: Record<string, unknown>, secrets: Record<string, boolean> } }
-const catalog = async (request: APIRequestContext) => ((await (await request.get('/api/plugins/catalog')).json()) as CatalogPlugin[]).find(plugin => plugin.name === 'payments')!
+interface CatalogModule { name: string, settings: { values: Record<string, unknown>, secrets: Record<string, boolean> } }
+const catalog = async (request: APIRequestContext) => ((await (await request.get('/api/plugins/catalog')).json()) as CatalogModule[]).find(plugin => plugin.name === 'payments')!
 
-/** Saves the key on the plugin's settings form, as an admin does. */
+/** Saves the key on the module's settings form, as an admin does. */
 async function saveKey(page: import('@playwright/test').Page, key: string) {
   await page.goto('/plugin-settings/payments')
   const form = page.getByTestId('plugin-settings-form')
@@ -38,7 +38,7 @@ test('filters the payments by status and plugin', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Status' }).click()
   await page.getByRole('option', { name: 'Paid' }).click()
   await expect(page.getByText('No payments yet.')).toBeVisible()
-  await page.getByRole('textbox', { name: 'Plugin' }).fill('commerce')
+  await page.getByRole('textbox', { name: 'InstalledModule' }).fill('commerce')
   await expect(page.getByText('No payments yet.')).toBeVisible()
 })
 

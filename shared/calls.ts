@@ -1,19 +1,19 @@
-import type { PluginCallContract } from '@shadestack/plugin-sdk/shared'
+import type { ModuleCallContract } from '@shadestack/module-sdk/shared'
 import * as z from 'zod'
 import { EuroAmount, MAX_PAYMENT_CENTS, Payment } from './payments.ts'
 
 /*
- * The calls this plugin offers the plugins that require it (SHADE decision 0012 point 25, D8): a calling plugin imports
- * this contract from `@shadestack/plugin-payments/shared` and calls `callPlugin(ctx, 'payments', PAYMENTS_CALLS, name,
- * input)`. Each call reaches only the caller's own payments: another plugin's is NOT_FOUND. The caller checks its own
- * permissions first (a refund is the shop's `commerce.orders.refund`); this plugin checks what is its own to check.
+ * The calls this module offers the modules that require it (SHADE decision 0012 point 25, D8): a calling module imports
+ * this contract from `@shadestack/module-payments/shared` and calls `callModule(ctx, 'payments', PAYMENTS_CALLS, name,
+ * input)`. Each call reaches only the caller's own payments: another module's is NOT_FOUND. The caller checks its own
+ * permissions first (a refund is the shop's `commerce.orders.refund`); this module checks what is its own to check.
  */
 
 const PaymentId = z.object({ id: z.string().min(1).max(64) })
 
-/** What a plugin asks for to start a payment: an amount, what it is for, and where the visitor returns. */
+/** What a module asks for to start a payment: an amount, what it is for, and where the visitor returns. */
 export const StartPaymentInput = z.object({
-  /** The plugin's own record (an order id). */
+  /** The module's own record (an order id). */
   reference: z.string().min(1).max(200),
   amount: EuroAmount.refine(value => value.amount >= 1 && value.amount <= MAX_PAYMENT_CENTS, 'An amount of at least one cent'),
   description: z.string().trim().min(1).max(255),
@@ -58,4 +58,4 @@ export const PAYMENTS_CALLS = {
     input: RefundPaymentInput,
     answer: Payment
   }
-} satisfies PluginCallContract
+} satisfies ModuleCallContract

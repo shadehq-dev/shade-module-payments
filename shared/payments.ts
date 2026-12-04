@@ -1,17 +1,17 @@
-import { Id, ListQuery, Timestamp } from '@shadestack/plugin-sdk/shared'
+import { Id, ListQuery, Timestamp } from '@shadestack/module-sdk/shared'
 import * as z from 'zod'
 
 /*
- * Payments (SHADE decision 0013; moved out of core in batch E2, decision 0002 point 9.7): plugins that charge money
- * (the shop, bookings, tickets, donations) start a hosted checkout through this plugin's calls; the client enters the
- * provider's API key in the plugin's settings. Card data never reaches SHADE. Browser-safe: the admin screen and the
- * calling plugins read these shapes.
+ * Payments (SHADE decision 0013; moved out of core in batch E2, decision 0002 point 9.7): modules that charge money
+ * (the shop, bookings, tickets, donations) start a hosted checkout through this module's calls; the client enters the
+ * provider's API key in the module's settings. Card data never reaches SHADE. Browser-safe: the admin screen and the
+ * calling modules read these shapes.
  */
 
 export const PaymentProviderName = z.enum(['mollie'])
 export type PaymentProviderName = z.infer<typeof PaymentProviderName>
 
-/** A payment's state, as the provider reports it and the plugin stores it. */
+/** A payment's state, as the provider reports it and the module stores it. */
 export const PaymentStatus = z.enum(['open', 'pending', 'paid', 'failed', 'canceled', 'expired'])
 export type PaymentStatus = z.infer<typeof PaymentStatus>
 export const PAYMENT_STATUSES = PaymentStatus.options
@@ -32,7 +32,7 @@ export const EuroAmount = z.strictObject({
 })
 export type EuroAmount = z.infer<typeof EuroAmount>
 
-/** A payment as the calling plugins and the admin see it. `refunded` is what was paid back of `amount`. */
+/** A payment as the calling modules and the admin see it. `refunded` is what was paid back of `amount`. */
 export const Payment = z.object({
   id: Id,
   source: z.string(),

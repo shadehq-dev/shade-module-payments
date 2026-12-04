@@ -2,7 +2,7 @@
   "payments": {
     "plugin": {
       "title": "Betalingen",
-      "description": "Betalen via de betaalpagina van Mollie voor de plugins die geld vragen: de webwinkel, reserveringen, tickets."
+      "description": "Betalen via de betaalpagina van Mollie voor de modules die geld vragen: de webwinkel, reserveringen, tickets."
     },
     "sidebar": {
       "payments": "Betalingen"
@@ -27,7 +27,7 @@
       "unpaidHelp": "Mislukt, verlopen of geannuleerd voordat er betaald was."
     },
     "title": "Betalingen",
-    "intro": "Plugins die geld vragen (de webwinkel, reserveringen, tickets) ontvangen betalingen via Mollie. Bezoekers betalen op de betaalpagina van Mollie zelf; kaartgegevens komen nooit op deze site.",
+    "intro": "Modules die geld vragen (de webwinkel, reserveringen, tickets) ontvangen betalingen via Mollie. Bezoekers betalen op de betaalpagina van Mollie zelf; kaartgegevens komen nooit op deze site.",
     "settingsLink": "Mollie-sleutel",
     "live": "Live: echte betalingen",
     "testMode": "Testmodus",
@@ -39,7 +39,7 @@
       "description": "Voor",
       "amount": "Bedrag",
       "refunded": "{amount} terugbetaald",
-      "source": "Plugin",
+      "source": "Module",
       "status": "Status",
       "empty": "Nog geen betalingen."
     },
@@ -57,7 +57,7 @@
     },
     "filters": {
       "allStatuses": "Elke status",
-      "plugin": "Naam van de plugin"
+      "plugin": "Naam van de module"
     },
     "errors": {
       "refundAtMost": "Er kan nog hoogstens {cents} cent terugbetaald worden",

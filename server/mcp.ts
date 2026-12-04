@@ -1,5 +1,5 @@
 import { and, count, desc, eq, gte, sum, type SQL } from 'drizzle-orm'
-import { assertCan, defineMcpTool, type PluginMcpTool, type PluginMcpToolSpec } from '@shadestack/plugin-sdk/server'
+import { assertCan, defineMcpTool, type ModuleMcpTool, type ModuleMcpToolSpec } from '@shadestack/module-sdk/server'
 import * as z from 'zod'
 import { PaymentStatus } from '../shared/payments.ts'
 import { paymentsPayments } from './payments.sql.ts'
@@ -7,18 +7,18 @@ import { paymentsPayments } from './payments.sql.ts'
 /*
  * The AI's read-only tools for payments (SHADE decision 0012 point 28): an assistant can answer "how much came in this
  * week?" or "which payments failed today?". Each is `safe-for-ai`, gated by `payments.read` (granted to `ai`), and
- * each handler checks it again. A payment holds no customer: these tools give amounts in cents, statuses, the plugin
+ * each handler checks it again. A payment holds no customer: these tools give amounts in cents, statuses, the module
  * and its record (an order id), never a checkout address. Nothing refunds or changes anything.
  */
 
 /** A tool, safe for the AI and read-only (core checks its action at load and before each call). */
-function tool<I extends z.ZodObject>(spec: Omit<PluginMcpToolSpec<I>, 'action' | 'readOnly'>): PluginMcpTool {
+function tool<I extends z.ZodObject>(spec: Omit<ModuleMcpToolSpec<I>, 'action' | 'readOnly'>): ModuleMcpTool {
   return defineMcpTool({ ...spec, action: 'payments.read', readOnly: true })
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export const paymentsTools: PluginMcpTool[] = [
+export const paymentsTools: ModuleMcpTool[] = [
   tool({
     name: 'payments_by_status',
     description: 'The payments started in the last days (7 unless days is given), per status: how many, the amount asked and what has been refunded, in euro cents. Totals only.',

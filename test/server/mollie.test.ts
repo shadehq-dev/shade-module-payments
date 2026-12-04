@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { verifyByFetchingBack } from '@shadestack/plugin-sdk/server'
+import { verifyByFetchingBack } from '@shadestack/module-sdk/server'
 import { createMollieClient, fromMollieAmount, MOLLIE_WEBHOOK_ID, toMollieAmount } from '../../server/mollie.ts'
 
 /** A fake Mollie: records requests and answers from a table. */

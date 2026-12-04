@@ -1,5 +1,5 @@
 import { and, isNotNull, isNull, lt } from 'drizzle-orm'
-import { definePlugin } from '@shadestack/plugin-sdk/server'
+import { defineModule } from '@shadestack/module-sdk/server'
 import { PAYMENTS_ACTIONS } from './shared/actions.ts'
 import { PaymentEventData } from './shared/payments.ts'
 import { SECRET_SETTINGS, SETTINGS_FIELDS } from './shared/settings.ts'
@@ -14,11 +14,11 @@ export * from './shared/index.ts'
 
 /**
  * Payments (SHADE decision 0013; out of core since batch E2, decision 0002 point 9.7): a hosted checkout through
- * Mollie for the plugins that take money. A plugin that requires this one starts, reads, cancels and refunds its own
+ * Mollie for the modules that take money. A module that requires this one starts, reads, cancels and refunds its own
  * payments through calls (`provides`, decision 0012 point 25) and hears every change as an event
  * (`payments.payment.<status>`). Card data never reaches SHADE.
  */
-export default definePlugin({
+export default defineModule({
   name: 'payments',
   version: '0.1.0',
   shade: '^0.1.0',
@@ -30,7 +30,7 @@ export default definePlugin({
     network: { hosts: ['api.mollie.com'] }
   },
 
-  // Its key: the plugin needs setup until one is stored, and the plugins that require it wait for it.
+  // Its key: the module needs setup until one is stored, and the modules that require it wait for it.
   settings: { fields: SETTINGS_FIELDS, secrets: [...SECRET_SETTINGS] },
 
   db: {
@@ -42,7 +42,7 @@ export default definePlugin({
 
   provides,
 
-  // Every change of a payment (SHADE decision 0012 point 24): the plugin that started it hears it durably in its `on`.
+  // Every change of a payment (SHADE decision 0012 point 24): the module that started it hears it durably in its `on`.
   emits: {
     'payment.pending': { description: 'A payment is waiting for the bank or the card company', data: PaymentEventData },
     'payment.paid': { description: 'A payment was paid', data: PaymentEventData },

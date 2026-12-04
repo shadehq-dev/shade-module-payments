@@ -1,12 +1,12 @@
-import { parseInput, type PluginRoute } from '@shadestack/plugin-sdk/server'
+import { parseInput, type ModuleRoute } from '@shadestack/module-sdk/server'
 import { Payment, PaymentListQuery, PaymentsOverview } from '../shared/payments.ts'
 import { handleWebhook, listPayments, paymentsOverview, WEBHOOK_PATH } from './service.ts'
 
 /**
- * The plugin's routes. Mollie's webhook is a public route, so it is served at `/api/v1/account/payments/webhook`; the
+ * The module's routes. Mollie's webhook is a public route, so it is served at `/api/v1/account/payments/webhook`; the
  * Payments screen's are the team's, at `/api/plugins/payments/*`.
  */
-export const routes: PluginRoute[] = [
+export const routes: ModuleRoute[] = [
   {
     method: 'POST',
     path: WEBHOOK_PATH,
