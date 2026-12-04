@@ -65,7 +65,7 @@ whatever order the events arrive in.
 - Retention: paid payments are kept seven years by default (Dutch bookkeeping law, the default for Dutch setups), payments never paid 90 days by default.
 - MCP tools (`server/mcp.ts`, read-only, `payments.read`, granted to the AI): `payments_by_status` and
   `payments_recent`, amounts and statuses, never a checkout address.
-- Admin: Payments (`/plugins/payments/list`, `payments.payments.read`, admins by default): the key's mode, the payments
+- Admin: Payments (`/modules/payments/list`, `payments.payments.read`, admins by default): the key's mode, the payments
   that still need the stored key (open ones, paid ones not fully refunded: replacing the key with another account's
   breaks their updates and refunds), and the list by status and module.
 

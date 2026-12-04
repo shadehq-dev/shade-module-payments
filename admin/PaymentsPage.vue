@@ -6,7 +6,7 @@ import '../shared/actions'
 import { PAYMENT_STATUSES, type Payment, type PaymentsOverview } from '../shared/payments'
 
 /**
- * The payments the modules took, at /plugins/payments/list (SHADE decision 0013): whether the stored Mollie key runs in test
+ * The payments the modules took, at /modules/payments/list (SHADE decision 0013): whether the stored Mollie key runs in test
  * or live mode, the payments that still need it (so an admin knows before replacing it in the module's settings), and
  * the list, filtered by status and module. The key itself is a setting of the module (Modules, Payments, Settings),
  * stored encrypted and never shown again.
@@ -67,7 +67,7 @@ const columns = computed(() => [
           />
           <UButton
             :label="t('payments.settingsLink')"
-            to="/plugin-settings/payments"
+            to="/module-settings/payments"
             color="neutral"
             variant="outline"
             icon="i-lucide-settings"

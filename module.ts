@@ -92,10 +92,10 @@ export default defineModule({
   admin: {
     locales: 'admin/locales',
     pages: [
-      { path: '/plugins/payments/list', name: 'payments', file: 'admin/PaymentsPage.vue' }
+      { path: '/modules/payments/list', name: 'payments', file: 'admin/PaymentsPage.vue' }
     ],
     sidebar: [
-      { label: 'payments.sidebar.payments', icon: 'i-lucide-credit-card', to: '/plugins/payments/list', requires: 'payments.payments.read', section: 'sales' }
+      { label: 'payments.sidebar.payments', icon: 'i-lucide-credit-card', to: '/modules/payments/list', requires: 'payments.payments.read', section: 'sales' }
     ]
   },
 
