@@ -4,7 +4,7 @@ import { handleWebhook, listPayments, paymentsOverview, WEBHOOK_PATH } from './s
 
 /**
  * The module's routes. Mollie's webhook is a public route, so it is served at `/api/v1/account/payments/webhook`; the
- * Payments screen's are the team's, at `/api/plugins/payments/*`.
+ * Payments screen's are the team's, at `/api/packages/payments/*`.
  */
 export const routes: ModuleRoute[] = [
   {

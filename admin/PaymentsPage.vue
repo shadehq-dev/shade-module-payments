@@ -14,14 +14,14 @@ import { PAYMENT_STATUSES, type Payment, type PaymentsOverview } from '../shared
 const { t, locale } = useI18n()
 useSeoMeta({ title: () => t('payments.title') })
 
-const { data: overview, error: overviewError, refresh } = await useFetch<PaymentsOverview>('/api/plugins/payments/overview')
+const { data: overview, error: overviewError, refresh } = await useFetch<PaymentsOverview>('/api/packages/payments/overview')
 const page = ref(1)
 const status = ref<'all' | Payment['status']>('all')
 const source = ref('')
 watch([status, source], () => {
   page.value = 1
 })
-const { data: list, error: listError, refresh: refreshList } = await useFetch<Paginated<Payment>>('/api/plugins/payments/payments', {
+const { data: list, error: listError, refresh: refreshList } = await useFetch<Paginated<Payment>>('/api/packages/payments/payments', {
   query: computed(() => ({ page: page.value, perPage: 20, ...(status.value === 'all' ? {} : { status: status.value }), ...(source.value.trim() ? { source: source.value.trim() } : {}) })),
   default: () => ({ items: [], total: 0, page: 1, perPage: 20 })
 })

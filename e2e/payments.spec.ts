@@ -7,7 +7,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test'
  */
 
 interface CatalogModule { name: string, settings: { values: Record<string, unknown>, secrets: Record<string, boolean> } }
-const catalog = async (request: APIRequestContext) => ((await (await request.get('/api/plugins/catalog')).json()) as CatalogModule[]).find(plugin => plugin.name === 'payments')!
+const catalog = async (request: APIRequestContext) => ((await (await request.get('/api/packages/catalog')).json()) as CatalogModule[]).find(plugin => plugin.name === 'payments')!
 
 /** Saves the key on the module's settings form, as an admin does. */
 async function saveKey(page: import('@playwright/test').Page, key: string) {
@@ -21,7 +21,7 @@ async function saveKey(page: import('@playwright/test').Page, key: string) {
 test('keeps the Mollie key encrypted and never shows it again, and says the mode it runs in', async ({ page }) => {
   const key = `test_${'x'.repeat(30)}`
   await saveKey(page, key)
-  expect((await page.request.put('/api/plugins/catalog/payments/enabled', { data: { enabled: true } })).ok()).toBe(true)
+  expect((await page.request.put('/api/packages/catalog/payments/enabled', { data: { enabled: true } })).ok()).toBe(true)
   const stored = await catalog(page.request)
   expect(stored.settings.secrets).toEqual({ mollieApiKey: true })
   expect(JSON.stringify(stored)).not.toContain(key)
@@ -33,7 +33,7 @@ test('keeps the Mollie key encrypted and never shows it again, and says the mode
 })
 
 test('filters the payments by status and plugin', async ({ page }) => {
-  expect((await page.request.put('/api/plugins/catalog/payments/enabled', { data: { enabled: true } })).ok()).toBe(true)
+  expect((await page.request.put('/api/packages/catalog/payments/enabled', { data: { enabled: true } })).ok()).toBe(true)
   await page.goto('/plugins/payments/list')
   await page.getByRole('combobox', { name: 'Status' }).click()
   await page.getByRole('option', { name: 'Paid' }).click()
@@ -44,7 +44,7 @@ test('filters the payments by status and plugin', async ({ page }) => {
 
 test('says a key that is not Mollie\'s is not set up', async ({ page }) => {
   await saveKey(page, 'sk_not_a_mollie_key')
-  expect((await page.request.put('/api/plugins/catalog/payments/enabled', { data: { enabled: true } })).ok()).toBe(true)
+  expect((await page.request.put('/api/packages/catalog/payments/enabled', { data: { enabled: true } })).ok()).toBe(true)
   await page.goto('/plugins/payments/list')
   await expect(page.getByTestId('payments-mode')).toHaveText('Not set up')
   // The real one again, for the other specs.
