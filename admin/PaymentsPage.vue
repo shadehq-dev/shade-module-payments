@@ -79,11 +79,9 @@ const columns = computed(() => [
     <template #body>
       <DashPage :intro="t('payments.intro')">
         <ListError v-if="overviewError" :error="overviewError" @retry="refresh()" />
-        <UAlert
+        <AlertBanner
           v-else-if="overview?.needKey"
-          color="info"
-          variant="subtle"
-          icon="i-lucide-info"
+          tone="info"
           :title="t('payments.needKey.title')"
           :description="t('payments.needKey.description', { count: overview.needKey }, overview.needKey)"
           data-testid="payments-need-key"
@@ -107,15 +105,17 @@ const columns = computed(() => [
               class="w-full sm:w-48"
             />
           </div>
-          <ListError v-if="listError" :error="listError" @retry="refreshList()" />
-          <template v-else>
-            <UTable :data="list.items" :columns="columns">
-              <template #empty>
-                <ListEmpty icon="i-lucide-credit-card" :title="t('payments.list.empty')" />
-              </template>
-            </UTable>
-            <ListPager v-model:page="page" :total="list.total" :per-page="list.perPage" />
-          </template>
+          <DataTable
+            :data="list.items"
+            :columns="columns"
+            :error="listError"
+            :total="list.total"
+            :per-page="list.perPage"
+            v-model:page="page"
+            empty-icon="i-lucide-credit-card"
+            :empty-title="t('payments.list.empty')"
+            @retry="refreshList()"
+          />
         </section>
       </DashPage>
     </template>
