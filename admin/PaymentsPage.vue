@@ -56,7 +56,7 @@ const columns = computed(() => [
 <template>
   <UDashboardPanel id="payments">
     <template #header>
-      <AdminTopBar :title="t('payments.title')">
+      <DashTopBar :title="t('payments.title')">
         <template #right>
           <UBadge
             v-if="overview"
@@ -73,11 +73,11 @@ const columns = computed(() => [
             icon="i-lucide-settings"
           />
         </template>
-      </AdminTopBar>
+      </DashTopBar>
     </template>
 
     <template #body>
-      <AdminPage :intro="t('payments.intro')">
+      <DashPage :intro="t('payments.intro')">
         <ListError v-if="overviewError" :error="overviewError" @retry="refresh()" />
         <UAlert
           v-else-if="overview?.needKey"
@@ -117,7 +117,7 @@ const columns = computed(() => [
             <ListPager v-model:page="page" :total="list.total" :per-page="list.perPage" />
           </template>
         </section>
-      </AdminPage>
+      </DashPage>
     </template>
   </UDashboardPanel>
 </template>
