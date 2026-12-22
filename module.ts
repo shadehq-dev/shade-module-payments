@@ -89,10 +89,10 @@ export default defineModule({
   // Read-only tools for an AI assistant (SHADE decision 0012 point 28): payments by status, and the latest ones.
   mcp: { tools: paymentsTools },
 
-  admin: {
-    locales: 'admin/locales',
+  dash: {
+    locales: 'dash/locales',
     pages: [
-      { path: '/modules/payments/list', name: 'payments', file: 'admin/PaymentsPage.vue' }
+      { path: '/modules/payments/list', name: 'payments', file: 'dash/PaymentsPage.vue' }
     ],
     sidebar: [
       { label: 'payments.sidebar.payments', icon: 'i-lucide-credit-card', to: '/modules/payments/list', requires: 'payments.payments.read', section: 'sales' }

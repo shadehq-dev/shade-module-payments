@@ -24,7 +24,7 @@
   },
   "files": [
     "module.ts",
-    "admin/",
+    "dash/",
     "server/",
     "shared/",
     "migrations/",
